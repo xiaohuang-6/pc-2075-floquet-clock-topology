@@ -433,6 +433,372 @@
         "charge_Go": -1
       }
     },
+    "folded_ring_pbc_splitting": {
+      "anticommuting_K_for_XX_j": "K_{j-1}, K_j, K_{j+1}, K_{j+2} (mod n)",
+      "correction_note": "Corrects revision-1: X_j X_{j+1} also anticommutes with K_{j+2}, and allowing P and K_a in the same step (weak inequality) yields an exact many-step folded-ring splitting of U_int U_x U_cl with idle last gate u_{T-1}=I, bounded support per step (two ring segments), and strictly disjoint commuting non-adjacent steps for all even n>=12.",
+      "geometry_tables": {
+        "W=3_n=12": {
+          "T_with_idle_last": 3,
+          "active_steps": 2,
+          "max_qubits_per_step": 10,
+          "max_rungs_per_step": 5,
+          "n": 12,
+          "nonadj_supports_disjoint": true,
+          "slab_width_rungs": 3,
+          "step_rung_supports": [
+            [
+              0,
+              1,
+              2,
+              3
+            ],
+            [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          ]
+        },
+        "W=3_n=16": {
+          "T_with_idle_last": 4,
+          "active_steps": 3,
+          "max_qubits_per_step": 12,
+          "max_rungs_per_step": 6,
+          "n": 16,
+          "nonadj_supports_disjoint": true,
+          "slab_width_rungs": 3,
+          "step_rung_supports": [
+            [
+              0,
+              1,
+              2,
+              3
+            ],
+            [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            [
+              4,
+              5,
+              6,
+              7
+            ]
+          ]
+        },
+        "W=3_n=20": {
+          "T_with_idle_last": 5,
+          "active_steps": 4,
+          "max_qubits_per_step": 12,
+          "max_rungs_per_step": 6,
+          "n": 20,
+          "nonadj_supports_disjoint": true,
+          "slab_width_rungs": 3,
+          "step_rung_supports": [
+            [
+              0,
+              1,
+              2,
+              3
+            ],
+            [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            [
+              7,
+              8,
+              9
+            ]
+          ]
+        },
+        "W=3_n=24": {
+          "T_with_idle_last": 5,
+          "active_steps": 4,
+          "max_qubits_per_step": 12,
+          "max_rungs_per_step": 6,
+          "n": 24,
+          "nonadj_supports_disjoint": true,
+          "slab_width_rungs": 3,
+          "step_rung_supports": [
+            [
+              0,
+              1,
+              2,
+              3
+            ],
+            [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            [
+              7,
+              8,
+              9,
+              10,
+              11
+            ]
+          ]
+        },
+        "W=3_n=32": {
+          "T_with_idle_last": 7,
+          "active_steps": 6,
+          "max_qubits_per_step": 12,
+          "max_rungs_per_step": 6,
+          "n": 32,
+          "nonadj_supports_disjoint": true,
+          "slab_width_rungs": 3,
+          "step_rung_supports": [
+            [
+              0,
+              1,
+              2,
+              3
+            ],
+            [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            [
+              7,
+              8,
+              9,
+              10,
+              11,
+              12
+            ],
+            [
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            [
+              13,
+              14,
+              15
+            ]
+          ]
+        },
+        "W=4_n=12": {
+          "T_with_idle_last": 3,
+          "active_steps": 2,
+          "max_qubits_per_step": 10,
+          "max_rungs_per_step": 5,
+          "n": 12,
+          "nonadj_supports_disjoint": true,
+          "slab_width_rungs": 4,
+          "step_rung_supports": [
+            [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            [
+              2,
+              3,
+              4,
+              5
+            ]
+          ]
+        },
+        "W=4_n=16": {
+          "T_with_idle_last": 3,
+          "active_steps": 2,
+          "max_qubits_per_step": 12,
+          "max_rungs_per_step": 6,
+          "n": 16,
+          "nonadj_supports_disjoint": true,
+          "slab_width_rungs": 4,
+          "step_rung_supports": [
+            [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ]
+          ]
+        },
+        "W=4_n=20": {
+          "T_with_idle_last": 4,
+          "active_steps": 3,
+          "max_qubits_per_step": 14,
+          "max_rungs_per_step": 7,
+          "n": 20,
+          "nonadj_supports_disjoint": true,
+          "slab_width_rungs": 4,
+          "step_rung_supports": [
+            [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            [
+              6,
+              7,
+              8,
+              9
+            ]
+          ]
+        },
+        "W=4_n=24": {
+          "T_with_idle_last": 4,
+          "active_steps": 3,
+          "max_qubits_per_step": 14,
+          "max_rungs_per_step": 7,
+          "n": 24,
+          "nonadj_supports_disjoint": true,
+          "slab_width_rungs": 4,
+          "step_rung_supports": [
+            [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            [
+              6,
+              7,
+              8,
+              9,
+              10,
+              11
+            ]
+          ]
+        },
+        "W=4_n=32": {
+          "T_with_idle_last": 5,
+          "active_steps": 4,
+          "max_qubits_per_step": 14,
+          "max_rungs_per_step": 7,
+          "n": 32,
+          "nonadj_supports_disjoint": true,
+          "slab_width_rungs": 4,
+          "step_rung_supports": [
+            [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            [
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12
+            ],
+            [
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ]
+          ]
+        }
+      },
+      "statevector_checks": {
+        "W=3_n=12": {
+          "max_nonadj_comm_statevec_err": 0.0,
+          "split_statevec_err": 4.88034001554129e-16
+        },
+        "W=3_n=16": {
+          "max_nonadj_comm_statevec_err": 4.787242311372683e-16,
+          "split_statevec_err": 5.802005730310065e-16
+        }
+      },
+      "weak_order_condition": "0 <= t(P) - t(K_a) <= 1 for all non-commuting (K_a, P), P in {X_b, X_c X_{c+1}}"
+    },
     "many_handed_halfflux_80dps": {
       "M=1": {
         "A_chi023": {
@@ -537,7 +903,6 @@
         }
       }
     },
-    "pbc_local_staircase_obstruction": "In the fixed-order drive U_int U_x U_cl on a periodic ring, X_j X_{j+1} anticommutes with K_{j-1}, K_j, K_{j+1}; enforcing [u_t, u_{t'}]=0 for |t-t'|>=2 forces all K_j into one step t0 and all X_j X_{j+1} into t0+1 (a global two-layer parallel-round extension, not a fixed-block local staircase).",
     "single_impurity_phase_ratio": "-exp(-2*I*dg0)",
     "single_impurity_pi_deviation_formula": "2 * |delta_g0| (O(delta_g0), independent of n)",
     "static_cluster_edge_signs": {

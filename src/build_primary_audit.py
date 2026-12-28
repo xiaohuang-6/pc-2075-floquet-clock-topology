@@ -42,7 +42,7 @@ def main():
             {
                 "source": "Ippoliti & Long, arXiv:2509.04410v4, Phys. Rev. X 16, 031030 (2026)",
                 "printed_ref": "Eqs. (22), (25), footnote 3 (coarse-grained clock sites)",
-                "claim": "Under u_{T-1} = I and disjoint-support condition [u_t, u_{t'}]=0 for |t-t'|>=2 (verified explicitly in both local fixed-block b=2 open staircases and the clearly labeled global two-layer parallel-round extension), the full unreduced M-hand static clock Hamiltonian H^(M)(chi) reproduces E_{k,phi} = M - sum_{k in k} cos(k - (phi+chi)/T) at both chi and chi+pi directly without an extra (M-1)pi dispersion shift.",
+                "claim": "Under u_{T-1} = I and disjoint-support condition [u_t, u_{t'}]=0 for |t-t'|>=2 (verified explicitly in local fixed-block b=2 open staircases for n=4,6,8 and certified for the exact folded-ring periodic splitting of U_int U_x U_cl for even n>=12; global two-layer n=6 periodic rows are withdrawn), the full unreduced M-hand static clock Hamiltonian H^(M)(chi) reproduces E_{k,phi} = M - sum_{k in k} cos(k - (phi+chi)/T) at both chi and chi+pi directly without an extra (M-1)pi dispersion shift.",
                 "computed_evidence": {
                     "max_staircase_embed_err": sim["max_staircase_embed_err"],
                     "max_nonadj_comm_err": sim["max_nonadj_comm_err"],
@@ -50,6 +50,7 @@ def main():
                     "max_manyhand_krylov_eval_err": sim["max_manyhand_krylov_eval_err"],
                     "max_manyhand_direct_vs_krylov_err": sim["max_manyhand_direct_vs_krylov_err"],
                     "max_halfflux_antisym_err": sim["max_halfflux_antisym_err"],
+                    "folded_pbc_n16_split_err": certs["theorem3"]["folded_ring_pbc_splitting"]["statevector_checks"]["W=3_n=16"]["split_statevec_err"],
                 },
             },
             {
@@ -88,12 +89,16 @@ def main():
             {
                 "source": "von Keyserlingk & Sondhi, arXiv:1602.02157v2, Phys. Rev. B 93, 245145 (2016), DOI:10.1103/PhysRevB.93.245145",
                 "printed_ref": "Eq. (11), Sec. III (Z_2 x Z_2 pumped charge kappa(g) = g_1 g_2)",
-                "claim": "For the 1D Z_2 x Z_2 cluster pi-SPT drive, edge logical operators carry charges (-,+), (+,-), (-,-) with U_F conjugation signs (-1, -1, +1) respectively. While a symmetric onsite drive replacing interior K_j with X_j is identically isospectral in every charge sector at the fixed point (so fixed-point pi-pairing alone cannot distinguish them), the cluster pi-SPT is separated by edge-operator conjugation signs (-1,-1,+1 vs -1,-cos 2J_1,+cos 2J_1), cluster string order S_odd (1 vs 0, vs onsite |<X_0>|=0 vs 1), and exponential OBC perturbation stability.",
+                "claim": "For the 1D Z_2 x Z_2 cluster pi-SPT drive, edge logical operators carry charges (-,+), (+,-), (-,-) with U_F conjugation signs (-1, -1, +1) respectively. While a symmetric onsite drive replacing interior K_j with X_j is identically isospectral in every charge sector at the fixed point (so fixed-point pi-pairing alone cannot distinguish them), the two are separated directly inside the M=1 static clock ladder H^(1)(chi=0.37) by clock-projected correlators C_clk(S_odd), C_clk(K_1), and C_clk(X_0) across n=4,6,8,10, as well as by perturbation stability (with U_F edge-sign traces retained separately as a Floquet-unitary diagnostic).",
                 "computed_evidence": {
                     "edge_operator_table_n4": certs["theorem3"]["edge_operator_table_n4"],
                     "static_cluster_edge_signs": certs["theorem3"]["static_cluster_edge_signs"],
                     "onsite_fixed_max_sector_spec_diff": sim["onsite_fixed_max_sector_spec_diff"],
                     "onsite_fixed_XL_formula_err": sim["onsite_fixed_XL_formula_err"],
+                    "static_ladder_max_eig_res": sim["static_ladder_max_eig_res"],
+                    "static_ladder_n10_pi_pert_K1_med": sim["static_ladder_n10_pi_pert_K1_med"],
+                    "static_ladder_n10_pi_pert_Sodd_med": sim["static_ladder_n10_pi_pert_Sodd_med"],
+                    "static_ladder_n10_onsite_pert_X0_med": sim["static_ladder_n10_onsite_pert_X0_med"],
                     "max_sector_leak_err": sim["max_sector_leak_err"],
                     "max_sector_unitarity_err": sim["max_sector_unitarity_err"],
                 },

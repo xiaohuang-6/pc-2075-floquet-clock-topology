@@ -15,12 +15,13 @@
       "source": "Ippoliti & Long, arXiv:2509.04410v4, Phys. Rev. X 16, 031030 (2026), DOI:10.1103/tvny-gtzp"
     },
     {
-      "claim": "Under u_{T-1} = I and disjoint-support condition [u_t, u_{t'}]=0 for |t-t'|>=2 (verified explicitly in both local fixed-block b=2 open staircases and the clearly labeled global two-layer parallel-round extension), the full unreduced M-hand static clock Hamiltonian H^(M)(chi) reproduces E_{k,phi} = M - sum_{k in k} cos(k - (phi+chi)/T) at both chi and chi+pi directly without an extra (M-1)pi dispersion shift.",
+      "claim": "Under u_{T-1} = I and disjoint-support condition [u_t, u_{t'}]=0 for |t-t'|>=2 (verified explicitly in local fixed-block b=2 open staircases for n=4,6,8 and certified for the exact folded-ring periodic splitting of U_int U_x U_cl for even n>=12; global two-layer n=6 periodic rows are withdrawn), the full unreduced M-hand static clock Hamiltonian H^(M)(chi) reproduces E_{k,phi} = M - sum_{k in k} cos(k - (phi+chi)/T) at both chi and chi+pi directly without an extra (M-1)pi dispersion shift.",
       "computed_evidence": {
+        "folded_pbc_n16_split_err": 5.802005730310065e-16,
         "max_halfflux_antisym_err": 1.13686837722e-13,
         "max_manyhand_comm_HJc_err": 2.83144707561e-15,
         "max_manyhand_direct_vs_krylov_err": 7.9936057773e-15,
-        "max_manyhand_krylov_eval_err": 4.88498130835e-15,
+        "max_manyhand_krylov_eval_err": 7.1054273576e-15,
         "max_nonadj_comm_err": 0,
         "max_staircase_embed_err": 5.63790090104e-15
       },
@@ -61,7 +62,7 @@
       "source": "Titum, Berg, Rudner, Refael, Lindner, arXiv:1506.00650v1, Phys. Rev. X 6, 021013 (2016), DOI:10.1103/PhysRevX.6.021013"
     },
     {
-      "claim": "For the 1D Z_2 x Z_2 cluster pi-SPT drive, edge logical operators carry charges (-,+), (+,-), (-,-) with U_F conjugation signs (-1, -1, +1) respectively. While a symmetric onsite drive replacing interior K_j with X_j is identically isospectral in every charge sector at the fixed point (so fixed-point pi-pairing alone cannot distinguish them), the cluster pi-SPT is separated by edge-operator conjugation signs (-1,-1,+1 vs -1,-cos 2J_1,+cos 2J_1), cluster string order S_odd (1 vs 0, vs onsite |<X_0>|=0 vs 1), and exponential OBC perturbation stability.",
+      "claim": "For the 1D Z_2 x Z_2 cluster pi-SPT drive, edge logical operators carry charges (-,+), (+,-), (-,-) with U_F conjugation signs (-1, -1, +1) respectively. While a symmetric onsite drive replacing interior K_j with X_j is identically isospectral in every charge sector at the fixed point (so fixed-point pi-pairing alone cannot distinguish them), the two are separated directly inside the M=1 static clock ladder H^(1)(chi=0.37) by clock-projected correlators C_clk(S_odd), C_clk(K_1), and C_clk(X_0) across n=4,6,8,10, as well as by perturbation stability (with U_F edge-sign traces retained separately as a Floquet-unitary diagnostic).",
       "computed_evidence": {
         "edge_operator_table_n4": {
           "XL": {
@@ -103,7 +104,11 @@
           "XL": 1,
           "YL": 1,
           "ZL": 1
-        }
+        },
+        "static_ladder_max_eig_res": 7.4119748204e-15,
+        "static_ladder_n10_onsite_pert_X0_med": 1,
+        "static_ladder_n10_pi_pert_K1_med": 0.927482288327,
+        "static_ladder_n10_pi_pert_Sodd_med": 0.982794496042
       },
       "printed_ref": "Eq. (11), Sec. III (Z_2 x Z_2 pumped charge kappa(g) = g_1 g_2)",
       "source": "von Keyserlingk & Sondhi, arXiv:1602.02157v2, Phys. Rev. B 93, 245145 (2016), DOI:10.1103/PhysRevB.93.245145"

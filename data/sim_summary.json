@@ -22,11 +22,16 @@
   "max_staircase_embed_err": 5.63790090104e-15,
   "max_nonadj_comm_err": 0,
   "max_manyhand_comm_HJc_err": 2.83144707561e-15,
-  "max_manyhand_krylov_eval_err": 4.88498130835e-15,
+  "max_manyhand_krylov_eval_err": 7.1054273576e-15,
   "max_manyhand_direct_vs_krylov_err": 7.9936057773e-15,
   "max_sector_leak_err": 0,
   "max_sector_unitarity_err": 1.32555900799e-14,
   "max_halfflux_antisym_err": 1.13686837722e-13,
   "onsite_fixed_max_sector_spec_diff": 2.53656199574e-15,
-  "onsite_fixed_XL_formula_err": 2.77555756156e-16
+  "onsite_fixed_XL_formula_err": 2.77555756156e-16,
+  "static_ladder_max_eig_res": 7.4119748204e-15,
+  "static_ladder_max_proj_err": 5.59163826352e-13,
+  "static_ladder_n10_pi_pert_K1_med": 0.927482288327,
+  "static_ladder_n10_pi_pert_Sodd_med": 0.982794496042,
+  "static_ladder_n10_onsite_pert_X0_med": 1
 }

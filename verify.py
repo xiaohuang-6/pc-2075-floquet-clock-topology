@@ -7,7 +7,7 @@ Validates:
   2. Independent Python/NumPy/SymPy/mpmath verification of all simulation tables,
      analytic certificates, primary-source audit hygiene (zero hardcoded verified/confirmed booleans),
      and trace schema/leak freedom
-  3. --run-tamper: 26 real mathematical, code, audit, and manifest tamper tests
+  3. --run-tamper: 28 real mathematical, code, audit, and manifest tamper tests
      executed against isolated temporary copies, confirming every single tamper is rejected
 """
 from __future__ import annotations
@@ -288,10 +288,12 @@ def verify_repo(repo: Path, skip_manifest: bool = False) -> dict[str, str]:
         raise ValueError(f"Single-impurity control did not degrade with n: n6={imp6}, n10={imp10}")
     summary["SPT_SCALING_OK"] = "PASS(n=4,6,8,10)"
 
-    # 9. Many-handed static half-flux antisymmetry: DIRECT ED at both chi and chi+pi!
+    # 9. Many-handed static half-flux antisymmetry: DIRECT ED at both chi and chi+pi (local b=2 only; 2-layer periodic rows withdrawn!)
     mh_rows = load_csv(data / "spt_manyhand_clock.csv")
-    fixed_seen = local_pert_seen = pbc_2l_seen = onsite_fix_seen = 0
+    fixed_seen = local_pert_seen = onsite_fix_seen = onsite_pert_seen = static_seen = 0
     for r in mh_rows:
+        if r["embedding_type"] != "local_b2_staircase":
+            raise ValueError(f"Unexpected non-local embedding in spt_manyhand_clock.csv: {r['model']} {r['embedding_type']}")
         if float(r["max_nonadj_comm_err"]) >= 1e-12:
             raise ValueError(f"Non-adjacent comm violation in manyhand row: {r['model']} M={r['M']}")
         if float(r["direct_vs_krylov_chi"]) >= 1e-12 or float(r["direct_vs_krylov_chi_pi"]) >= 1e-12:
@@ -304,20 +306,19 @@ def verify_repo(repo: Path, skip_manifest: bool = False) -> dict[str, str]:
             onsite_fix_seen += 1
             if abs(float(r["antisym_sum"])) >= 1e-10:
                 raise ValueError(f"Onsite fixed antisymmetry broken: {r['antisym_sum']}")
+        elif r["model"] == "onsite_pert_obc":
+            onsite_pert_seen += 1
         elif r["model"] == "pi_spt_pert_obc_local":
             local_pert_seen += 1
-            if r["embedding_type"] != "local_b2_staircase":
-                raise ValueError("pi_spt_pert_obc_local bad embedding_type")
-        elif r["model"] == "pi_spt_pert_pbc_2layer":
-            pbc_2l_seen += 1
-            if r["embedding_type"] != "global_2layer_ext":
-                raise ValueError("pi_spt_pert_pbc_2layer must be labeled global_2layer_ext")
         elif r["model"] == "static_spt_fixed_obc":
+            static_seen += 1
             if abs(float(r["A_chi"])) >= 1e-10:
                 raise ValueError(f"Static cluster SPT A(chi) nonzero: {r['A_chi']}")
-    if not (fixed_seen == 15 and local_pert_seen == 15 and pbc_2l_seen == 15 and onsite_fix_seen == 15):
-        raise ValueError(f"Unexpected manyhand counts: fix={fixed_seen}, loc={local_pert_seen}, pbc={pbc_2l_seen}, on={onsite_fix_seen}")
-    summary["SPT_MANYHAND_OK"] = f"PASS({len(mh_rows)}_rows_direct_both_twists)"
+        else:
+            raise ValueError(f"Unexpected model in spt_manyhand_clock.csv: {r['model']}")
+    if not (fixed_seen == 15 and local_pert_seen == 15 and onsite_fix_seen == 15 and onsite_pert_seen == 15 and static_seen == 15):
+        raise ValueError(f"Unexpected manyhand counts: fix={fixed_seen}, loc={local_pert_seen}, on={onsite_fix_seen}, onp={onsite_pert_seen}, st={static_seen}")
+    summary["SPT_MANYHAND_OK"] = f"PASS({len(mh_rows)}_rows_local_b2_direct_both_twists)"
 
     # 9b. Clock-length scaling table (fixed block b=2, stated normalization, nonzero odd harmonic)
     cs_rows = load_csv(data / "spt_clock_scaling.csv")
@@ -356,7 +357,37 @@ def verify_repo(repo: Path, skip_manifest: bool = False) -> dict[str, str]:
         raise ValueError(f"T=6 relative half-flux error contrast failed: onsite={np.median(rel_on_T6)} vs pi={np.median(rel_pi_T6)}")
     summary["SPT_CLOCK_SCALING_OK"] = f"PASS({len(cs_rows)}_rows)"
 
-    # 10. Single-eigenstate order, onsite X0 & edge operator algebra
+    # 9c. Static-ladder M=1 clock-projected correlators separating cluster pi-SPT from onsite drive (n=4,6,8,10)
+    sl_rows = load_csv(data / "spt_static_ladder_order.csv")
+    if len(sl_rows) < 64:
+        raise ValueError(f"Too few static ladder order rows: {len(sl_rows)}")
+    sl_n10_K1 = []
+    sl_n10_S = []
+    sl_n10_onX = []
+    for r in sl_rows:
+        if float(r["max_eig_res"]) >= 1e-11 or float(r["max_proj_err"]) >= 1e-11:
+            raise ValueError(f"Static ladder eigen-residual/projector fail: {r['model']} n={r['n']}")
+        if float(r["mean_Z2"]) >= 1e-11:
+            raise ValueError(f"Static ladder bulk Z2 nonzero: {r['model']} n={r['n']}")
+        if r["model"] == "pi_spt_fixed_obc_local":
+            if abs(float(r["mean_S_odd"]) - 1.0) > 1e-10 or abs(float(r["mean_K1"]) - 1.0) > 1e-10 or float(r["mean_X0"]) > 1e-10:
+                raise ValueError(f"Static ladder pi_spt_fixed mismatch: {r}")
+        elif r["model"] == "onsite_fixed_obc":
+            if float(r["mean_S_odd"]) > 1e-10 or float(r["mean_K1"]) > 1e-10 or abs(float(r["mean_X0"]) - 1.0) > 1e-10:
+                raise ValueError(f"Static ladder onsite_fixed mismatch: {r}")
+        elif r["model"] == "onsite_pert_obc":
+            if float(r["mean_S_odd"]) > 1e-10 or float(r["mean_K1"]) > 1e-10 or abs(float(r["mean_X0"]) - 1.0) > 1e-10:
+                raise ValueError(f"Static ladder onsite_pert mismatch: {r}")
+            if int(r["n"]) == 10:
+                sl_n10_onX.append(float(r["mean_X0"]))
+        elif r["model"] == "pi_spt_pert_obc_local" and int(r["n"]) == 10:
+            sl_n10_K1.append(float(r["mean_K1"]))
+            sl_n10_S.append(float(r["mean_S_odd"]))
+    if not (len(sl_n10_K1) == 4 and np.median(sl_n10_K1) > 0.5 and np.median(sl_n10_S) > 0.2 and np.median(sl_n10_onX) > 0.99):
+        raise ValueError(f"Static ladder n=10 separation weak: K1={sl_n10_K1}, S={sl_n10_S}, onX={sl_n10_onX}")
+    summary["SPT_STATIC_LADDER_OK"] = f"PASS({len(sl_rows)}_rows_n=4,6,8,10)"
+
+    # 10. Single-eigenstate U_F diagnostic (kept separately from static-ladder correlators)
     eo_rows = {r["model"]: r for r in load_csv(data / "spt_eigenstate_order.csv")}
     if abs(float(eo_rows["pi_spt_fixed"]["mean_abs_ZL_edge_flip"]) + 1.0) > 1e-12:
         raise ValueError("pi-SPT fixed Z_L flip != -1")
@@ -415,6 +446,13 @@ def verify_repo(repo: Path, skip_manifest: bool = False) -> dict[str, str]:
                 raise ValueError(f"Single-pair beta=0.5*T^2 odd harmonic did not stay O(1): {Tk} {c['harmonic_w1_cos']}")
     if float(t3["onsite_comparator_n4"]["fixed_point_max_sector_spec_diff_80dps"]) > 1e-70:
         raise ValueError("Theorem 3 onsite fixed-point isospectrality cert too large")
+    fr = t3["folded_ring_pbc_splitting"]
+    if "K_{j+2}" not in fr["anticommuting_K_for_XX_j"]:
+        raise ValueError("Folded-ring cert missing K_{j+2} anticommutation")
+    for svk in ("W=3_n=12", "W=3_n=16"):
+        svc = fr["statevector_checks"][svk]
+        if svc["split_statevec_err"] >= 1e-12 or svc["max_nonadj_comm_statevec_err"] >= 1e-12:
+            raise ValueError(f"Folded-ring statevector check failed: {svk} {svc}")
     summary["ANALYTIC_CERTS_OK"] = "PASS(80dps)"
 
     # 12. Primary sources audit hygiene (zero hardcoded verified/confirmed booleans!)
@@ -511,13 +549,15 @@ def run_tamper_suite(repo: Path) -> int:
     tests.append(("magnus_interval_corrupted", True, lambda t: mutate_json(t, "data/analytic_certs.json", lambda d: d["theorem2"]["magnus_bcor_80dps"]["trivial_J015"]["Omega_4J_plus_Delta"].__setitem__("lo", "2.999"))))
     tests.append(("audit_hardcoded_verified_bool", True, lambda t: mutate_json(t, "data/primary_sources_audit.json", lambda d: d.__setitem__("verified", True))))
     tests.append(("trace_path_leak", True, lambda t: mutate_file(t, "trace/events.jsonl", lambda s: s + '{"schema":"pc-trace/1","input":"/glo' + 'bal/homes/x/foo"}\n')))
-    # 23-26: Revision-1 specific tampers!
+    # 23-28: Revision-1/2 specific tampers!
     tests.append(("nonadj_comm_violation", True, lambda t: mutate_csv(t, "data/spt_staircase_checks.csv", lambda r: True, "max_nonadj_comm_err", "0.1")))
     tests.append(("direct_vs_krylov_chi_pi_mismatch", True, lambda t: mutate_csv(t, "data/spt_manyhand_clock.csv", lambda r: True, "direct_vs_krylov_chi_pi", "1e-4")))
     tests.append(("afai_unrounded_sum_broken", True, lambda t: mutate_csv(t, "data/rlbl_afai_disorder.csv", lambda r: r["phase"] == "anomalous" and r["Vd"] == "0.8", "Q0_top_w", "0.4")))
     tests.append(("onsite_distinguish_broken", True, lambda t: mutate_csv(t, "data/spt_eigenstate_order.csv", lambda r: r["model"] == "onsite_fixed", "mean_abs_string_order", "0.9")))
+    tests.append(("static_ladder_onsite_Sodd_fake", True, lambda t: mutate_csv(t, "data/spt_static_ladder_order.csv", lambda r: r["model"] == "onsite_fixed_obc", "mean_S_odd", "0.8")))
+    tests.append(("folded_ring_split_err_corrupted", True, lambda t: mutate_json(t, "data/analytic_certs.json", lambda d: d["theorem3"]["folded_ring_pbc_splitting"]["statevector_checks"]["W=3_n=16"].__setitem__("split_statevec_err", 0.1))))
 
-    assert len(tests) == 26
+    assert len(tests) == 28
     rejected = 0
     for name, skip_man, fn in tests:
         with tempfile.TemporaryDirectory() as td:
@@ -540,7 +580,7 @@ def main():
         print(f"{k}={v}")
     if "--run-tamper" in sys.argv:
         n_rej = run_tamper_suite(repo)
-        print(f"TAMPER_TESTS_REJECTED={n_rej}/26")
+        print(f"TAMPER_TESTS_REJECTED={n_rej}/28")
     print("VERIFY_STATUS=PASS")
 
 

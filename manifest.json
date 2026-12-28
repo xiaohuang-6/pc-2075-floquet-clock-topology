@@ -5,20 +5,20 @@
       "size_bytes": 979
     },
     "README.md": {
-      "sha256": "097b4939837426cbb4aacea7548a234d97390f7c55f4f9cb5fdba2eff9eb00ea",
-      "size_bytes": 26426
+      "sha256": "09da8feb5e6492042f90a2861684efb286c1974e7be668b98ec99989c07b25ab",
+      "size_bytes": 26876
     },
     "check_output.txt": {
-      "sha256": "32a3ee52945fa52cfbec5a9f2aacd8ab2163fe594dae9a70442391d3934d0e15",
-      "size_bytes": 527
+      "sha256": "7d06d17f0b38914e203ddc273fa3242893875510e32a8219ad8ef1f586d01542",
+      "size_bytes": 581
     },
     "data/analytic_certs.json": {
-      "sha256": "1bd49fc76eb7d43ee0c9071d7b043ee3e6b816ef07d25e13037ea36d33020d61",
-      "size_bytes": 19887
+      "sha256": "7b6c8c5cd52e0349117274a002370b62f32583ddaac8c0f6de7d5fe20e004d59",
+      "size_bytes": 27471
     },
     "data/primary_sources_audit.json": {
-      "sha256": "342228eb6833d1343eb98b428bf4c0585d8b4f9c1fb45e25dd8b26b2cafad2fe",
-      "size_bytes": 8558
+      "sha256": "19472eb6830b1f7da80b0715225abe5ae459e4e133904d922a2749c3e932a58b",
+      "size_bytes": 9006
     },
     "data/rlbl_afai_disorder.csv": {
       "sha256": "747ce05a98e95f56e0faf833a2717f8a3f0912ec205de615131ccd9cc5b258bd",
@@ -37,8 +37,8 @@
       "size_bytes": 2582
     },
     "data/sim_summary.json": {
-      "sha256": "ca441bab1c5605b2c8e509df9d6feebd1167b1d3ce7c2aaa379afaff7bf45131",
-      "size_bytes": 1355
+      "sha256": "2b94f96b92e3c70fd0537433cf872f975312be916dc42415009b16b845089818",
+      "size_bytes": 1609
     },
     "data/spt_clock_scaling.csv": {
       "sha256": "c764a6f67d10f4016db8147249db90015d85f41047d18e2262608b38b82498b5",
@@ -49,44 +49,48 @@
       "size_bytes": 951
     },
     "data/spt_manyhand_clock.csv": {
-      "sha256": "3d74e33d0c6bb695da3a839a19b04e7efcc9f93350d58e699f6b3fa931728e97",
-      "size_bytes": 28478
+      "sha256": "358776ca640404f92fe7c80d35d2933e045a354d783aaf2d25fa3db046fe6914",
+      "size_bytes": 20163
     },
     "data/spt_scaling_obc_pbc.csv": {
       "sha256": "f6fa21cfee28af7d56c1efb8c4cbeec6f450f463f2364e63cb12553758818b8c",
       "size_bytes": 46830
     },
     "data/spt_staircase_checks.csv": {
-      "sha256": "ea30470fcba1771e5dc3a76347205ecc73e495adf1491e8e1cf1bb193ac0db73",
-      "size_bytes": 3107
+      "sha256": "da76d03bc11ecd83bc4e12b773e2c718fc0656e3cb27bf4edb5a473469c5c6ae",
+      "size_bytes": 2350
+    },
+    "data/spt_static_ladder_order.csv": {
+      "sha256": "f8f6f3aa17afae4f1d66fa4b0230ddeaa245b474efe1450b5797e790e1d871e6",
+      "size_bytes": 11642
     },
     "log.md": {
-      "sha256": "fc99eaa10f44d8021b741c05799af1d24588dbb13c80278f68eacada5e83b9b6",
-      "size_bytes": 10941
+      "sha256": "8c59f6ac09ed3074fd7efd83252ae14c3bc7f1f858c09af6d9475689d877dfc9",
+      "size_bytes": 13878
     },
     "src/build_analytic_certs.py": {
-      "sha256": "60d7cc3609ce616b4caf733e4d57ca1042029e4e5ba99f9bda9545f4f135372b",
-      "size_bytes": 35249
+      "sha256": "e24544acbafb61c376796d9b9477107b527b0756c27eb16ee6432afa2ad94147",
+      "size_bytes": 41340
     },
     "src/build_primary_audit.py": {
-      "sha256": "30b6e67883910e27f6091443baf9917afc0a026bb72d2744f27cb8e844f8bc92",
-      "size_bytes": 11000
+      "sha256": "e2bb4d9299a3485bc714325416b558a0fc74e66933520a8cd8f5086b6a626c49",
+      "size_bytes": 11700
     },
     "src/floquet_clock_sim.cpp": {
-      "sha256": "4178aa90feb07254d361b33f2d1fde4bf0a77ac48f6e06969f77e056e3c07c21",
-      "size_bytes": 117379
+      "sha256": "81864742f07882c432b14dd884af4bdfc9c7641cdd985da5b4aa988d3eade6e2",
+      "size_bytes": 132059
     },
     "trace/events.jsonl": {
-      "sha256": "a90d3f9c820afbf5b86a16eb780af9e648ccc750c7125bff674152647f6f6ae0",
-      "size_bytes": 560763
+      "sha256": "c3c9b800a76d820f64bc70162994296b37399600143f39ac01885280571ed325",
+      "size_bytes": 691879
     },
     "verify.py": {
-      "sha256": "ccdbc9eb445de347b20ea787abd3c14a3be8996bb07d30f31ba110fbec7aab36",
-      "size_bytes": 31864
+      "sha256": "94e2b857590170257ca65f8be5e8b9d92057dd199950533a7404c90e57a7f367",
+      "size_bytes": 34906
     },
     "verify.sh": {
-      "sha256": "7a845fde8581bf9f7ce790423d22713d2f6dea73ed40d2f75dd28536ae91cd88",
-      "size_bytes": 1059
+      "sha256": "1be980e8e78deb01af727d0dbbd6bbfad06ebc48220ad18609c0d4b135e26c1a",
+      "size_bytes": 1098
     }
   },
   "schema": "pc-manifest/1"

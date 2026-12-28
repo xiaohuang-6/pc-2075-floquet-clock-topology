@@ -15,10 +15,11 @@ g++ -O2 -std=c++17 -Wall -Wextra -Wpedantic -Werror "$SCRIPT_DIR/src/floquet_clo
 
 for f in rlbl_phase_diagram.csv rlbl_cylinder_spectrum.csv rlbl_afai_disorder.csv \
          rlbl_clock_transport.csv spt_staircase_checks.csv spt_scaling_obc_pbc.csv \
-         spt_manyhand_clock.csv spt_clock_scaling.csv spt_eigenstate_order.csv sim_summary.json; do
+         spt_manyhand_clock.csv spt_clock_scaling.csv spt_static_ladder_order.csv \
+         spt_eigenstate_order.csv sim_summary.json; do
     diff -u "$SCRIPT_DIR/data/$f" "$TMPDIR_BUILD/sim_out/$f"
 done
-echo "CPP17_DETERMINISTIC_REBUILD=10/10_BYTE_IDENTICAL"
+echo "CPP17_DETERMINISTIC_REBUILD=11/11_BYTE_IDENTICAL"
 
 # 2. Run strict Python verifier (refuses python3 -O)
 python3 -B "$SCRIPT_DIR/verify.py" "$@"

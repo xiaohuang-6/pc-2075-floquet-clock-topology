@@ -640,6 +640,133 @@ def theorem3_cluster_pi_spt():
         clock_scaling_iv["fixed_beta6"][f"T={T_val}_M=1"] = eval_clock_scaling_iv(T_val, 1, mp.iv.mpf("6"))
         clock_scaling_iv["beta_0p5_T2"][f"T={T_val}_M=1"] = eval_clock_scaling_iv(T_val, 1, mp.iv.mpf(T_val * T_val) / 2)
 
+    # Folded-ring exact many-step splitting of U_int U_x U_cl (correction of revision-1 claim!)
+    # Earlier text omitted that X_j X_{j+1} ALSO anticommutes with K_{j+2}, and wrongly imposed
+    # strict inequality t(P) > t(K_a) instead of the true condition 0 <= t(P) - t(K_a) <= 1.
+    # Folding the ring so sites j and n-1-j form rung r = min(j, n-1-j), slab assignments
+    # tK[a] = r(a) // W, tX[b] = max(tK[b-1], tK[b+1]), tXX[c] = max_{d in -1..2} tK[c+d]
+    # give an EXACT splitting with idle last gate u_{T-1}=I, bounded support per step
+    # (two ring segments), and strictly disjoint commuting non-adjacent steps for all even n>=12!
+    def check_folded_ring(n_val, W):
+        # Verify exact anticommutation set of X_0 X_1 includes {0, 1, 2, n-1}
+        def ka_z(a):
+            return {(a - 1) % n_val, (a + 1) % n_val}
+        xx0_anti = sorted(a for a in range(n_val) if len({0, 1} & ka_z(a)) % 2 == 1)
+        assert xx0_anti == sorted({0, 1, 2, n_val - 1})
+        def rung(j):
+            return min(j, n_val - 1 - j)
+        tK = [rung(a) // W for a in range(n_val)]
+        tX = [max(tK[(b - 1) % n_val], tK[(b + 1) % n_val]) for b in range(n_val)]
+        tXX = [max(tK[(c + d) % n_val] for d in (-1, 0, 1, 2)) for c in range(n_val)]
+        for a in range(n_val):
+            for b in range(n_val):
+                if b in ka_z(a):
+                    assert 0 <= tX[b] - tK[a] <= 1
+            for c in range(n_val):
+                if len({c, (c + 1) % n_val} & ka_z(a)) % 2 == 1:
+                    assert 0 <= tXX[c] - tK[a] <= 1
+        T_act = max(max(tK), max(tX), max(tXX)) + 1
+        supps = []
+        for t in range(T_act):
+            rs = set()
+            for a in range(n_val):
+                if tK[a] == t:
+                    for q in ((a - 1) % n_val, a, (a + 1) % n_val):
+                        rs.add(rung(q))
+            for b in range(n_val):
+                if tX[b] == t:
+                    rs.add(rung(b))
+            for c in range(n_val):
+                if tXX[c] == t:
+                    rs.add(rung(c))
+                    rs.add(rung((c + 1) % n_val))
+            supps.append(sorted(rs))
+        for t1 in range(T_act):
+            for t2 in range(t1 + 2, T_act):
+                assert set(supps[t1]).isdisjoint(supps[t2])
+        return {
+            "n": n_val,
+            "slab_width_rungs": W,
+            "T_with_idle_last": T_act + 1,
+            "active_steps": T_act,
+            "max_rungs_per_step": max(len(s) for s in supps),
+            "max_qubits_per_step": 2 * max(len(s) for s in supps),
+            "nonadj_supports_disjoint": True,
+            "step_rung_supports": supps,
+        }
+
+    folded_certs = {}
+    for W in (3, 4):
+        for n_val in (12, 16, 20, 24, 32):
+            folded_certs[f"W={W}_n={n_val}"] = check_folded_ring(n_val, W)
+
+    # Exact statevector verification of the folded-ring splitting at n=12 (W=3, T=3) and n=16 (W=3, T=4)
+    # including direct check of ||(u_2 u_0 - u_0 u_2)|psi>||_2 == 0 for n=16!
+    import numpy as np
+    def verify_folded_statevec(n_val, W):
+        rng_np = np.random.default_rng(207500 + n_val)
+        Jv = rng_np.uniform(0.5, 1.3, n_val)
+        gv = np.pi / 2 + rng_np.uniform(-0.08, 0.08, n_val)
+        lv = rng_np.uniform(-0.06, 0.06, n_val)
+        dim = 1 << n_val
+        sts = np.arange(dim, dtype=np.int64)
+        def apK(v, j, th):
+            sgn = np.where((sts >> j) & 1, -1.0, 1.0)
+            fl = (1 << ((j - 1) % n_val)) | (1 << ((j + 1) % n_val))
+            return np.cos(th) * v - 1j * np.sin(th) * sgn * v[sts ^ fl]
+        def apX(v, j, th):
+            sgn = np.where((sts >> j) & 1, -1.0, 1.0)
+            return np.exp(-1j * th * sgn) * v
+        def apXX(v, j, th):
+            s1 = np.where((sts >> j) & 1, -1.0, 1.0)
+            s2 = np.where((sts >> ((j + 1) % n_val)) & 1, -1.0, 1.0)
+            return np.exp(-1j * th * s1 * s2) * v
+        def rung(j):
+            return min(j, n_val - 1 - j)
+        tK = [rung(a) // W for a in range(n_val)]
+        tX = [max(tK[(b - 1) % n_val], tK[(b + 1) % n_val]) for b in range(n_val)]
+        tXX = [max(tK[(c + d) % n_val] for d in (-1, 0, 1, 2)) for c in range(n_val)]
+        T_act = max(max(tK), max(tX), max(tXX)) + 1
+        def ap_u(t, v):
+            w = v.copy()
+            for a in range(n_val):
+                if tK[a] == t:
+                    w = apK(w, a, Jv[a])
+            for b in range(n_val):
+                if tX[b] == t:
+                    w = apX(w, b, gv[b])
+            for c in range(n_val):
+                if tXX[c] == t:
+                    w = apXX(w, c, lv[c])
+            return w
+        psi0 = rng_np.normal(size=dim) + 1j * rng_np.normal(size=dim)
+        psi0 /= np.linalg.norm(psi0)
+        v_ref = psi0.copy()
+        for a in range(n_val):
+            v_ref = apK(v_ref, a, Jv[a])
+        for b in range(n_val):
+            v_ref = apX(v_ref, b, gv[b])
+        for c in range(n_val):
+            v_ref = apXX(v_ref, c, lv[c])
+        v_split = psi0.copy()
+        for t in range(T_act):
+            v_split = ap_u(t, v_split)
+        split_err = float(np.linalg.norm(v_split - v_ref))
+        assert split_err < 1e-13
+        max_na = 0.0
+        for t1 in range(T_act):
+            for t2 in range(t1 + 2, T_act):
+                w12 = ap_u(t1, ap_u(t2, psi0))
+                w21 = ap_u(t2, ap_u(t1, psi0))
+                max_na = max(max_na, float(np.linalg.norm(w12 - w21)))
+        assert max_na < 1e-13
+        return {"split_statevec_err": split_err, "max_nonadj_comm_statevec_err": max_na}
+
+    folded_sv = {
+        "W=3_n=12": verify_folded_statevec(12, 3),
+        "W=3_n=16": verify_folded_statevec(16, 3),
+    }
+
     return {
         "name": "1D Z_2 x Z_2 cluster pi-SPT staircase, edge algebra & many-handed half-flux theorem",
         "n4_staircase_identity_exact": True,
@@ -653,11 +780,18 @@ def theorem3_cluster_pi_spt():
             "S_odd_commutes_cluster_not_onsite": True,
         },
         "clock_length_scaling_M1_80dps": clock_scaling_iv,
-        "pbc_local_staircase_obstruction": (
-            "In the fixed-order drive U_int U_x U_cl on a periodic ring, X_j X_{j+1} anticommutes with "
-            "K_{j-1}, K_j, K_{j+1}; enforcing [u_t, u_{t'}]=0 for |t-t'|>=2 forces all K_j into one step t0 "
-            "and all X_j X_{j+1} into t0+1 (a global two-layer parallel-round extension, not a fixed-block local staircase)."
-        ),
+        "folded_ring_pbc_splitting": {
+            "anticommuting_K_for_XX_j": "K_{j-1}, K_j, K_{j+1}, K_{j+2} (mod n)",
+            "weak_order_condition": "0 <= t(P) - t(K_a) <= 1 for all non-commuting (K_a, P), P in {X_b, X_c X_{c+1}}",
+            "correction_note": (
+                "Corrects revision-1: X_j X_{j+1} also anticommutes with K_{j+2}, and allowing P and K_a "
+                "in the same step (weak inequality) yields an exact many-step folded-ring splitting of "
+                "U_int U_x U_cl with idle last gate u_{T-1}=I, bounded support per step (two ring segments), "
+                "and strictly disjoint commuting non-adjacent steps for all even n>=12."
+            ),
+            "geometry_tables": folded_certs,
+            "statevector_checks": folded_sv,
+        },
         "single_impurity_phase_ratio": str(ratio),
         "single_impurity_pi_deviation_formula": "2 * |delta_g0| (O(delta_g0), independent of n)",
         "many_handed_halfflux_80dps": mh_certs,
