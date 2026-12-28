@@ -1,0 +1,22 @@
+{
+  "max_rlbl_comm_HJc_err": 4.36213111341e-16,
+  "max_rlbl_unitarity_err": 1.88411095042e-15,
+  "max_cyl_comm_HJc_err": 6.95137269211e-16,
+  "cyl_edge_anom_Jc_pos": 1,
+  "cyl_edge_anom_Jc_neg": -1,
+  "cyl_edge_triv_Jc_pos": 0,
+  "cyl_edge_total_cancel_err": 0,
+  "afai_Q0_top_Vd04_seed1": 1,
+  "afai_Qpi_top_Vd04_seed1": 1,
+  "afai_triv_Qpi_top_Vd04_seed1": 0,
+  "transport_anom_top_fwd_dx_dw": -1.01944115029,
+  "transport_anom_top_bwd_dx_dw": -1.11910721317,
+  "transport_anom_bulk_fwd_dx_dw": 0.0695722360324,
+  "transport_triv_top_fwd_dx_dw": -0.0550696358023,
+  "max_staircase_embed_err": 3.26498705923e-15,
+  "max_manyhand_comm_HJc_err": 1.06154871984e-15,
+  "max_manyhand_krylov_eval_err": 2.6645352591e-15,
+  "max_sector_leak_err": 0,
+  "max_sector_unitarity_err": 1.1990408666e-14,
+  "max_halfflux_antisym_err": 2.30926389122e-14
+}

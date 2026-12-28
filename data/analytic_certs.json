@@ -1,0 +1,301 @@
+{
+  "mpmath_version": "1.4.1",
+  "precision_dps": 80,
+  "sympy_version": "1.14.0",
+  "theorem1": {
+    "dE_dtheta": "sin(theta)",
+    "folding_E_even": true,
+    "folding_velocity_odd": true,
+    "name": "Commuting-pair unfolding (H, J_c) and chi=0 band-folding cancellation",
+    "symbolic_T_checks": {
+      "T=3": {
+        "comm_zero": true,
+        "krylov_eig_exact": true,
+        "reconstruct_S_zero": true,
+        "unit_circle_zero": true
+      },
+      "T=4": {
+        "comm_zero": true,
+        "krylov_eig_exact": true,
+        "reconstruct_S_zero": true,
+        "unit_circle_zero": true
+      },
+      "T=5": {
+        "comm_zero": true,
+        "krylov_eig_exact": true,
+        "reconstruct_S_zero": true,
+        "unit_circle_zero": true
+      }
+    }
+  },
+  "theorem2": {
+    "J_pi4_Delta025_grid_min_1_minus_tr": 0.0020574997274788176,
+    "J_pi4_Delta025_grid_min_tr_plus_1": 0.0020574997274788176,
+    "J_pi4_Delta025_k00_halfgap_from_pi": {
+      "hi": "0.25",
+      "lo": "0.25",
+      "mid_float": 0.25,
+      "width": "0.0"
+    },
+    "J_pi4_Delta025_k00_tr_half": {
+      "hi": "-0.9689124217106447841445954494941891998041",
+      "lo": "-0.9689124217106447841445954494941891998041",
+      "mid_float": -0.9689124217106447,
+      "width": "2.10844e-81"
+    },
+    "J_pi4_Delta025_note": "Delta>0 shifts the pi-gap closing off (0,0) into a finite critical interval or preserves exact degeneracy at generic k; exact gap closing J_c(Delta) is audited below.",
+    "duality_J_to_pi_half_minus_J": {
+      "Delta=0.0": {
+        "max_diff_neg_k": "2.8991044e-81",
+        "max_diff_same_k": "2.8991044e-81"
+      },
+      "Delta=0.25": {
+        "max_diff_neg_k": "0.2039746",
+        "max_diff_same_k": "3.1626594e-81"
+      }
+    },
+    "high_symmetry_half_traces": {
+      "(0,0)": "cos(Delta)*cos(4*J)",
+      "(0,pi)": "cos(Delta)",
+      "(pi,0)": "cos(Delta)",
+      "(pi,pi)": "cos(Delta)"
+    },
+    "high_symmetry_pi4_values": {
+      "(0,0)": "cos(4J)*cos(Delta) = +/- 1 (4J = pi => J_c = pi/4 independent of Delta!)",
+      "(0,pi)": "cos(Delta)",
+      "(pi,0)": "cos(Delta)",
+      "(pi,pi)": "cos(Delta)"
+    },
+    "magnus_bcor_80dps": {
+      "anom_J035": {
+        "Omega_4J_plus_Delta": {
+          "hi": "4.648229715025710533847700736591304037876",
+          "lo": "4.648229715025710533847700736591304037876",
+          "mid_float": 4.64822971502571,
+          "width": "2.53013e-80"
+        },
+        "below_moan_niesen_pi": false,
+        "exceeds_moan_niesen_pi": true,
+        "pi_minus_Omega": {
+          "hi": "-1.506637061435917295385057353311801153679",
+          "lo": "-1.506637061435917295385057353311801153679",
+          "mid_float": -1.5066370614359172,
+          "width": "2.95182e-80"
+        },
+        "step_principal_branch_safe": true
+      },
+      "anom_J050": {
+        "Omega_4J_plus_Delta": {
+          "hi": "6.533185307179586476925286766559005768394",
+          "lo": "6.533185307179586476925286766559005768394",
+          "mid_float": 6.533185307179586,
+          "width": "8.43376e-81"
+        },
+        "below_moan_niesen_pi": false,
+        "exceeds_moan_niesen_pi": true,
+        "pi_minus_Omega": {
+          "hi": "-3.391592653589793238462643383279502884197",
+          "lo": "-3.391592653589793238462643383279502884197",
+          "mid_float": -3.391592653589793,
+          "width": "1.26506e-80"
+        },
+        "step_principal_branch_safe": true
+      },
+      "crit_J025_D0": {
+        "Omega_4J_plus_Delta": {
+          "hi": "3.141592653589793238462643383279502884197",
+          "lo": "3.141592653589793238462643383279502884197",
+          "mid_float": 3.141592653589793,
+          "width": "4.21688e-81"
+        },
+        "below_moan_niesen_pi": false,
+        "exceeds_moan_niesen_pi": false,
+        "pi_minus_Omega": {
+          "hi": "1.000000000000000000000000000000000004217e-45",
+          "lo": "-1.000000000000000000000000000000000004217e-45",
+          "mid_float": 0.0,
+          "width": "8.43376e-81"
+        },
+        "step_principal_branch_safe": true
+      },
+      "crit_J025_D025": {
+        "Omega_4J_plus_Delta": {
+          "hi": "3.391592653589793238462643383279502884197",
+          "lo": "3.391592653589793238462643383279502884197",
+          "mid_float": 3.391592653589793,
+          "width": "4.21688e-81"
+        },
+        "below_moan_niesen_pi": false,
+        "exceeds_moan_niesen_pi": true,
+        "pi_minus_Omega": {
+          "hi": "-0.25",
+          "lo": "-0.25",
+          "mid_float": -0.25,
+          "width": "8.43376e-81"
+        },
+        "step_principal_branch_safe": true
+      },
+      "trivial_J010": {
+        "Omega_4J_plus_Delta": {
+          "hi": "1.506637061435917295385057353311801153679",
+          "lo": "1.506637061435917295385057353311801153679",
+          "mid_float": 1.5066370614359172,
+          "width": "6.32532e-81"
+        },
+        "below_moan_niesen_pi": true,
+        "exceeds_moan_niesen_pi": false,
+        "pi_minus_Omega": {
+          "hi": "1.634955592153875943077586029967701730518",
+          "lo": "1.634955592153875943077586029967701730518",
+          "mid_float": 1.6349555921538759,
+          "width": "1.05422e-80"
+        },
+        "step_principal_branch_safe": true
+      },
+      "trivial_J015": {
+        "Omega_4J_plus_Delta": {
+          "hi": "2.134955592153875943077586029967701730518",
+          "lo": "2.134955592153875943077586029967701730518",
+          "mid_float": 2.134955592153876,
+          "width": "1.26506e-80"
+        },
+        "below_moan_niesen_pi": true,
+        "exceeds_moan_niesen_pi": false,
+        "pi_minus_Omega": {
+          "hi": "1.006637061435917295385057353311801153679",
+          "lo": "1.006637061435917295385057353311801153679",
+          "mid_float": 1.0066370614359172,
+          "width": "1.68675e-80"
+        },
+        "step_principal_branch_safe": true
+      }
+    },
+    "name": "RLBL 5-step exact solvable point, edge winding, duality & 80-dps Magnus bound",
+    "solvable_point_J_pi_2_bulk_flat": true,
+    "solvable_point_edge_bot_eigenvalue": "-exp(I*(Delta - kx))",
+    "solvable_point_edge_bot_phase": "-I*(I*(Delta - kx) + I*pi)",
+    "solvable_point_edge_top_eigenvalue": "-exp(-I*(Delta - kx))",
+    "solvable_point_edge_top_phase": "-I*(-I*(Delta - kx) + I*pi)"
+  },
+  "theorem3": {
+    "edge_operator_table_n4": {
+      "XL": {
+        "UF_fp_sign": -1,
+        "charge_Ge": 1,
+        "charge_Go": -1
+      },
+      "XR": {
+        "UF_fp_sign": -1,
+        "charge_Ge": -1,
+        "charge_Go": 1
+      },
+      "YL": {
+        "UF_fp_sign": 1,
+        "charge_Ge": -1,
+        "charge_Go": -1
+      },
+      "YR": {
+        "UF_fp_sign": 1,
+        "charge_Ge": -1,
+        "charge_Go": -1
+      },
+      "ZL": {
+        "UF_fp_sign": -1,
+        "charge_Ge": -1,
+        "charge_Go": 1
+      },
+      "ZR": {
+        "UF_fp_sign": -1,
+        "charge_Ge": 1,
+        "charge_Go": -1
+      }
+    },
+    "many_handed_halfflux_80dps": {
+      "M=1": {
+        "A_chi023": {
+          "hi": "2.395943570537086166874733624297649396099",
+          "lo": "2.395943570537086166874733624297649396099",
+          "mid_float": 2.395943570537086,
+          "width": "1.09639e-79"
+        },
+        "A_chi023_plus_pi": {
+          "hi": "-2.395943570537086166874733624297649396099",
+          "lo": "-2.395943570537086166874733624297649396099",
+          "mid_float": -2.395943570537086,
+          "width": "1.09639e-79"
+        },
+        "antisym_sum_contains_0": true,
+        "antisym_sum_width": "2.19278e-79",
+        "harmonic_w0_contains_0": true,
+        "harmonic_w1_cos": {
+          "hi": "1.230310964061243097028739965416428201184",
+          "lo": "1.230310964061243097028739965416428201184",
+          "mid_float": 1.230310964061243,
+          "width": "1.13856e-79"
+        },
+        "harmonic_w1_nonzero": true,
+        "harmonic_w2_contains_0": true
+      },
+      "M=2": {
+        "A_chi023": {
+          "hi": "-0.09003180447101431061201972725927348932513",
+          "lo": "-0.09003180447101431061201972725927348932513",
+          "mid_float": -0.0900318044710143,
+          "width": "8.96087e-81"
+        },
+        "A_chi023_plus_pi": {
+          "hi": "0.09003180447101431061201972725927348932513",
+          "lo": "0.09003180447101431061201972725927348932513",
+          "mid_float": 0.0900318044710143,
+          "width": "8.69731e-81"
+        },
+        "antisym_sum_contains_0": true,
+        "antisym_sum_width": "1.76582e-80",
+        "harmonic_w0_contains_0": true,
+        "harmonic_w1_cos": {
+          "hi": "-0.04621492397468571621595950241385674781566",
+          "lo": "-0.04621492397468571621595950241385674781566",
+          "mid_float": -0.04621492397468572,
+          "width": "8.03843e-81"
+        },
+        "harmonic_w1_nonzero": true,
+        "harmonic_w2_contains_0": true
+      },
+      "M=3": {
+        "A_chi023": {
+          "hi": "0.00001472118608397126373223956261298316601341",
+          "lo": "0.00001472118608397126373223956261298316601341",
+          "mid_float": 1.4721186083971264e-05,
+          "width": "7.01355e-84"
+        },
+        "A_chi023_plus_pi": {
+          "hi": "-0.00001472118608397126373223956261298316601341",
+          "lo": "-0.00001472118608397126373223956261298316601341",
+          "mid_float": -1.4721186083971264e-05,
+          "width": "4.82584e-84"
+        },
+        "antisym_sum_contains_0": true,
+        "antisym_sum_width": "1.18394e-83",
+        "harmonic_w0_contains_0": true,
+        "harmonic_w1_cos": {
+          "hi": "0.000007559291823820228949918700218844489698304",
+          "lo": "0.000007559291823820228949918700218844489698302",
+          "mid_float": 7.559291823820229e-06,
+          "width": "3.91697e-84"
+        },
+        "harmonic_w1_nonzero": true,
+        "harmonic_w2_contains_0": true
+      }
+    },
+    "n4_gates_commute_Ge_Go": true,
+    "n4_staircase_identity_exact": true,
+    "name": "1D Z_2 x Z_2 cluster pi-SPT staircase, edge algebra & many-handed half-flux theorem",
+    "single_impurity_phase_ratio": "-exp(-2*I*dg0)",
+    "single_impurity_pi_deviation_formula": "2 * |delta_g0| (O(delta_g0), independent of n)",
+    "static_cluster_edge_signs": {
+      "XL": 1,
+      "YL": 1,
+      "ZL": 1
+    }
+  }
+}

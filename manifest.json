@@ -1,0 +1,89 @@
+{
+  "files": {
+    "LICENSE": {
+      "sha256": "ac7ec5cf07c036c1acfac276148545101bf6fcf258d373a835a9a224e2a80c3e",
+      "size_bytes": 979
+    },
+    "README.md": {
+      "sha256": "72d1283a2ef32efa98d43f39dbcd62fc18373a97f9ff625afff45840a7d306ee",
+      "size_bytes": 17456
+    },
+    "check_output.txt": {
+      "sha256": "b18b78e2e66b7ae25172e2c7b5c11ec3feeae3d9c3ee03a4b450875cb4a00864",
+      "size_bytes": 458
+    },
+    "data/analytic_certs.json": {
+      "sha256": "c662620648b6dafe5bb607b1f4b76a5b796a71143c5d0f31fd421d407a97ebc2",
+      "size_bytes": 10255
+    },
+    "data/primary_sources_audit.json": {
+      "sha256": "4e9521b6492b63fb921dc68dbfa79e6a01c7ff1b3ba76e9058dfd093a702c1b6",
+      "size_bytes": 7126
+    },
+    "data/rlbl_afai_disorder.csv": {
+      "sha256": "5e37dac4a08c2ab25f2905505b5da0e0a263e1a2ae76d08d4602df9cfac5ef23",
+      "size_bytes": 784
+    },
+    "data/rlbl_clock_transport.csv": {
+      "sha256": "e61e363ca561d17068ca4f41c1af28ee8304dfcf27517b0a17eca01c95a759f3",
+      "size_bytes": 4743
+    },
+    "data/rlbl_cylinder_spectrum.csv": {
+      "sha256": "641127320446b0198d0176c70b9db60e721a4c067ba71f024f1a62615a9d3b21",
+      "size_bytes": 920323
+    },
+    "data/rlbl_phase_diagram.csv": {
+      "sha256": "e26de7d79f949b05c1910108e52115919d8e53987d8cc2938f9753e89431c8ec",
+      "size_bytes": 2582
+    },
+    "data/sim_summary.json": {
+      "sha256": "ff0caf9e0cc7af5c671bc93987d74a4f743dbf42c27e09d567b9f377b28dcbb9",
+      "size_bytes": 842
+    },
+    "data/spt_eigenstate_order.csv": {
+      "sha256": "e64e30fe559b108956405eb371c21647091cd895b4a8fb14cfe7ad69582c1a8d",
+      "size_bytes": 459
+    },
+    "data/spt_manyhand_clock.csv": {
+      "sha256": "7e5639bf1a2fa197f3abddcf2ff10191695537183b35b53c1fd3f9e91164f90e",
+      "size_bytes": 11639
+    },
+    "data/spt_scaling_obc_pbc.csv": {
+      "sha256": "c1d7a9c0465f016eea164cc803bbf21b674e949c5eb43a5eab9df4f7f143ee92",
+      "size_bytes": 31987
+    },
+    "data/spt_staircase_checks.csv": {
+      "sha256": "1b32360c226883f2b2825ed004ddb0e0fd68dc9c6b086b1fe082df98d4289833",
+      "size_bytes": 711
+    },
+    "log.md": {
+      "sha256": "9fc078f3b2f94ffd3dd16635b5b891396d6a730e4f7d1628053e438ac3338b77",
+      "size_bytes": 6990
+    },
+    "src/build_analytic_certs.py": {
+      "sha256": "fe22935bff6bed89ca339d8f922322fc8c57a28d6471ae5c7598289276e95590",
+      "size_bytes": 27369
+    },
+    "src/build_primary_audit.py": {
+      "sha256": "b18e14db53b70507fba15bae750d94e1bf100c0fa8551f8bd7c9d21c723da92b",
+      "size_bytes": 9271
+    },
+    "src/floquet_clock_sim.cpp": {
+      "sha256": "cc8dd0e1f90a9ebfd343349db83f3785a126ef8a881e4abd9c786eb10d7b774f",
+      "size_bytes": 99375
+    },
+    "trace/events.jsonl": {
+      "sha256": "e79ed1303a99ba4696fe7c17ba456bcc446b5c343f0d443bad635e59d9e77d25",
+      "size_bytes": 376632
+    },
+    "verify.py": {
+      "sha256": "cea8173944cec606767e20cc2c7b1533bac51cf4ffee1f2c044bd0ffdf116580",
+      "size_bytes": 23804
+    },
+    "verify.sh": {
+      "sha256": "1dc342f731445ba07603dbcf2b81bb4ede0e34fe1dbff0ce5632b0f9633fd832",
+      "size_bytes": 1035
+    }
+  },
+  "schema": "pc-manifest/1"
+}

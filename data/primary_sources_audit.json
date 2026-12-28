@@ -1,0 +1,142 @@
+{
+  "checked_by_calculation": [
+    {
+      "claim": "One-hand periodic FK clock Hamiltonian H = I - (S + S^dag)/2 has eigenvalues E_{k,phi} = 1 - cos(k - phi/T) and commutes with dressed current J_c = (S - S^dag)/(2i) with S = (I - H) + i J_c.",
+      "computed_evidence": {
+        "max_cyl_comm_HJc_err": 6.95137269211e-16,
+        "max_rlbl_comm_HJc_err": 4.36213111341e-16,
+        "symbolic_T_tested": [
+          "T=3",
+          "T=4",
+          "T=5"
+        ]
+      },
+      "printed_ref": "Eqs. (7), (16), (17)",
+      "source": "Ippoliti & Long, arXiv:2509.04410v4, Phys. Rev. X 16, 031030 (2026), DOI:10.1103/tvny-gtzp"
+    },
+    {
+      "claim": "Under u_{T-1} = I and disjoint-support condition [u_t, u_{t'}]=0 for |t-t'|>=2, the full unreduced M-hand static clock Hamiltonian H^(M)(chi) reproduces E_{k,phi} = M - sum_{k in k} cos(k - (phi+chi)/T) without an extra (M-1)pi dispersion shift.",
+      "computed_evidence": {
+        "max_halfflux_antisym_err": 2.30926389122e-14,
+        "max_manyhand_comm_HJc_err": 1.06154871984e-15,
+        "max_manyhand_krylov_eval_err": 2.6645352591e-15,
+        "max_staircase_embed_err": 3.26498705923e-15
+      },
+      "printed_ref": "Eqs. (22), (25), footnote 3 (coarse-grained clock sites)",
+      "source": "Ippoliti & Long, arXiv:2509.04410v4, Phys. Rev. X 16, 031030 (2026)"
+    },
+    {
+      "claim": "5-step RLBL model at J=pi/2 has flat bulk bands with C_0=C_1=0, unidirectional chiral edge modes crossing both 0 and pi gaps, and quantized bulk winding W_0 = W_pi = +/-1 (with sign convention fixed by S = exp(-i H t)).",
+      "computed_evidence": {
+        "cyl_edge_anom_Jc_neg": -1,
+        "cyl_edge_anom_Jc_pos": 1,
+        "cyl_edge_total_cancel_err": 0,
+        "cyl_edge_triv_Jc_pos": 0,
+        "solvable_edge_bot_eigenvalue": "-exp(I*(Delta - kx))",
+        "solvable_edge_top_eigenvalue": "-exp(-I*(Delta - kx))"
+      },
+      "printed_ref": "Eqs. (4), (7), (8)",
+      "source": "Rudner, Lindner, Berg, Levin, arXiv:1212.3324v2, Phys. Rev. X 3, 031005 (2013)"
+    },
+    {
+      "claim": "With on-site Anderson disorder on the 2D RLBL cylinder, bulk quasienergy bands remain localized with C=0 while edge-weighted flux-insertion spectral flow remains quantized across both gaps in the anomalous phase and vanishes in the trivial phase.",
+      "computed_evidence": {
+        "afai_Q0_top_Vd04_seed1": 1,
+        "afai_Qpi_top_Vd04_seed1": 1,
+        "afai_triv_Qpi_top_Vd04_seed1": 0,
+        "transport_anom_bulk_fwd_dx_dw": 0.0695722360324,
+        "transport_anom_top_bwd_dx_dw": -1.11910721317,
+        "transport_anom_top_fwd_dx_dw": -1.01944115029,
+        "transport_triv_top_fwd_dx_dw": -0.0550696358023
+      },
+      "printed_ref": "Eqs. (1), (3), Sec. III (quantized cylinder spectral flow)",
+      "source": "Titum, Berg, Rudner, Refael, Lindner, arXiv:1506.00650v1, Phys. Rev. X 6, 021013 (2016), DOI:10.1103/PhysRevX.6.021013"
+    },
+    {
+      "claim": "For the 1D Z_2 x Z_2 cluster pi-SPT drive, edge logical operators carry charges (-,+), (+,-), (-,-) with U_F conjugation signs (-1, -1, +1) respectively, inducing a robust exact pi-shift between opposite g_1 g_2 parity sectors under OBC that collapses under even-n PBC.",
+      "computed_evidence": {
+        "edge_operator_table_n4": {
+          "XL": {
+            "UF_fp_sign": -1,
+            "charge_Ge": 1,
+            "charge_Go": -1
+          },
+          "XR": {
+            "UF_fp_sign": -1,
+            "charge_Ge": -1,
+            "charge_Go": 1
+          },
+          "YL": {
+            "UF_fp_sign": 1,
+            "charge_Ge": -1,
+            "charge_Go": -1
+          },
+          "YR": {
+            "UF_fp_sign": 1,
+            "charge_Ge": -1,
+            "charge_Go": -1
+          },
+          "ZL": {
+            "UF_fp_sign": -1,
+            "charge_Ge": -1,
+            "charge_Go": 1
+          },
+          "ZR": {
+            "UF_fp_sign": -1,
+            "charge_Ge": 1,
+            "charge_Go": -1
+          }
+        },
+        "max_sector_leak_err": 0,
+        "max_sector_unitarity_err": 1.1990408666e-14,
+        "static_cluster_edge_signs": {
+          "XL": 1,
+          "YL": 1,
+          "ZL": 1
+        }
+      },
+      "printed_ref": "Eq. (11), Sec. III (Z_2 x Z_2 pumped charge kappa(g) = g_1 g_2)",
+      "source": "von Keyserlingk & Sondhi, arXiv:1602.02157v2, Phys. Rev. B 93, 245145 (2016), DOI:10.1103/PhysRevB.93.245145"
+    },
+    {
+      "claim": "The Magnus series converges absolutely when Omega = sum_s ||H_s||_op = 4J + |Delta| < pi; for Delta=0, the RLBL transition J_c = pi/4 saturates Omega = pi identically.",
+      "computed_evidence": {
+        "anom_J035_Omega_lo": "4.648229715025710533847700736591304037876",
+        "crit_J025_D0_pi_minus_Omega_width": "8.43376e-81",
+        "trivial_J015_pi_minus_Omega_lo": "1.006637061435917295385057353311801153679"
+      },
+      "printed_ref": "Theorem 2 certified 80-dps mpmath.iv",
+      "source": "Magnus/BCH Moan-Niesen convergence criterion (standard operator-norm theorem)"
+    }
+  ],
+  "equation_number_policy": "PDF-printed equation numbers only (extracted from downloaded arXiv PDFs)",
+  "manual_reading_only": [
+    {
+      "printed_ref": "Sec. IV (Discussion), Eqs. (26), (30)",
+      "source": "Ippoliti & Long, arXiv:2509.04410v4, Phys. Rev. X 16, 031030 (2026)",
+      "statement": "Open question asking how intrinsically driven Floquet phases (specifically discrete time crystals and topological Floquet phases) manifest in the dynamics or spectrum of periodic FK clock Hamiltonians; LFSR ETH proof in Sec. III not recomputed here."
+    },
+    {
+      "printed_ref": "Eq. (1) and End Matter",
+      "source": "Ippoliti, arXiv:2606.30635v2 (2026)",
+      "statement": "Dual-unitary connected SFF ramp result for the periodic FK clock Hamiltonian in the single-hand sector; cited for scope boundary only (not recomputed here)."
+    },
+    {
+      "printed_ref": "Sec. VII (Concluding Remarks)",
+      "source": "von Keyserlingk & Sondhi, arXiv:1602.02157v2, Phys. Rev. B 93, 245145 (2016)",
+      "statement": "General cohomology classification Cl_G x A_G = H^2(G, U(1)) x H^1(G, U(1)) for 1D MBL Floquet SPTs with finite unitary abelian symmetry G (giving Z_2^3 for G = Z_2 x Z_2), and H^1(G, U(1)) x Z_2 with T^2 = 1."
+    },
+    {
+      "printed_ref": "Eq. (6) and Sec. II-III",
+      "source": "Potter, Morimoto, Vishwanath, arXiv:1602.05194v3, Phys. Rev. X 6, 041001 (2016), DOI:10.1103/PhysRevX.6.041001",
+      "statement": "Factorization C^(NI)[G] = C^(NI)[G] x C^(NI)[G] for non-interacting 1D Floquet phases and interacting reduction of edge-mode classifications; cited for literature context only."
+    },
+    {
+      "printed_ref": "GitHub issue #6439",
+      "source": "Prior accepted Physics Commons submission #6439 (fykuang02, PC-2075)",
+      "statement": "One-hand two-energy Chebyshev moment T_{mL+1}(1-H) local autocorrelation witness for period-doubled Ising DTC and isospectral single-impurity comparator; inspected solely to guarantee 100% disjoint scope."
+    }
+  ],
+  "problem": "PC-2075 (PC-002075)",
+  "schema": "pc-primary-audit/1"
+}
