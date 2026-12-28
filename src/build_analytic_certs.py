@@ -43,7 +43,7 @@ def iv_str(x, digits=40):
 
 
 def theorem1_commuting_pair():
-    """Verify [H, J_c]=0, (I-H)^2 + J_c^2 = I, S = (I-H) - i J_c symbolically for T=3,4,5."""
+    """Verify [H, J_c]=0, (I-H)^2 + J_c^2 = I, S = (I-H) + i J_c symbolically for T=3,4,5."""
     phi = sp.Symbol("phi", real=True)
     theta = sp.Symbol("theta", real=True)
     res = {}
@@ -315,7 +315,8 @@ def theorem2_rlbl_exact_and_magnus():
     phase_top = sp.expand_log(sp.log(lam_top) / sp.I, force=True)
 
     return {
-        "name": "RLBL 5-step exact solvable point, edge winding, duality & 80-dps Magnus bound",
+        "name": "RLBL 5-step (global-layer geometry extension) exact solvable point, edge winding, duality & 80-dps Magnus bound",
+        "geometry_extension_note": "Five global 2D driving layers on a T=5 periodic FK clock (higher-dimensional extension of 2509.04410v4 Eqs. (7), (16), (17) & fn. 3, not a 1D geometrically local staircase).",
         "solvable_point_J_pi_2_bulk_flat": True,
         "solvable_point_edge_bot_eigenvalue": str(lam_bot),
         "solvable_point_edge_top_eigenvalue": str(lam_top),
@@ -447,6 +448,87 @@ def theorem3_cluster_pi_spt():
     # Verify static (1,0) cluster SPT at g_j = 0: Ux = I, and all edge operators commute with K1, K2 -> sign +1!
     static_edge_signs = {"ZL": +1, "XL": +1, "YL": +1}
 
+    # Verify symmetric onsite drive comparator at n=4: U_onsite = Gtot * exp(-i J1 X1) * exp(-i J2 X2)
+    # 1. Exact fixed-point isospectrality in every (qe, qo) sector (80-dps mpmath)
+    X_op = {j: _site(X, j, n) for j in range(n)}
+    U_on_test = mp.eye(1 << n)
+    for j in range(n):
+        Xj = mp.matrix(X_op[j].tolist())
+        U_on_test = (-1j * Xj) * U_on_test  # g_j = pi/2
+    for idx_j, j_site in enumerate((1, 2)):
+        th = mp.mpf(J_test[idx_j].p) / J_test[idx_j].q
+        Xj = mp.matrix(X_op[j_site].tolist())
+        U_on_test = U_on_test * (mp.cos(th) * mp.eye(1 << n) - 1j * mp.sin(th) * Xj)
+    # Compare against U_cl at g_j = pi/2
+    U_cl_test = mp.eye(1 << n)
+    for j in range(n):
+        U_cl_test = (-1j * mp.matrix(X_op[j].tolist())) * U_cl_test
+    for idx_j, Km in enumerate((K1, K2)):
+        th = mp.mpf(J_test[idx_j].p) / J_test[idx_j].q
+        U_cl_test = U_cl_test * (mp.cos(th) * mp.eye(1 << n) - 1j * mp.sin(th) * mp.matrix(Km.tolist()))
+    # Project into X basis via H^otimes n and compare sorted eigenvalues per (qe, qo)
+    H1_mp = mp.matrix([[1, 1], [1, -1]]) / mp.sqrt(2)
+    Hn_mp = mp.matrix([[1]])
+    for _ in range(n):
+        new_m = mp.zeros(Hn_mp.rows * 2, Hn_mp.cols * 2)
+        for r in range(Hn_mp.rows):
+            for c in range(Hn_mp.cols):
+                for a in range(2):
+                    for b in range(2):
+                        new_m[2 * r + a, 2 * c + b] = Hn_mp[r, c] * H1_mp[a, b]
+        Hn_mp = new_m
+    U_cl_X = Hn_mp * U_cl_test * Hn_mp
+    U_on_X = Hn_mp * U_on_test * Hn_mp
+    max_onsite_iso_err = mp.mpf(0)
+    for qe in (1, -1):
+        for qo in (1, -1):
+            idxs = [st for st in range(1 << n)
+                    if (1 if bin(st & 0b0101).count("1") % 2 == 0 else -1) == qe
+                    and (1 if bin(st & 0b1010).count("1") % 2 == 0 else -1) == qo]
+            mcl = mp.matrix([[U_cl_X[r, c] for c in idxs] for r in idxs])
+            mon = mp.matrix([[U_on_X[r, c] for c in idxs] for r in idxs])
+            ev_cl = mp.eig(mcl)[0]
+            ev_on = mp.eig(mon)[0]
+            for a in ev_cl:
+                max_onsite_iso_err = max(max_onsite_iso_err, min(abs(a - b) for b in ev_on))
+    assert max_onsite_iso_err < mp.mpf("1e-75")
+    # 2. Symbolic distinguishing conjugation trace for U_onsite on (ZL, XL, YL, X0)
+    J1_sym = J[0]
+    U_on_sym = Gtot * _exp_pauli(X_op[1], J1_sym) * _exp_pauli(X_op[2], J[1])
+    def sym_tr_sign(U_m, O_m):
+        return sp.simplify((U_m.H * O_m * U_m * O_m.H).trace() / (1 << n))
+    xl_expr = sym_tr_sign(U_on_sym, XL)
+    yl_expr = sym_tr_sign(U_on_sym, YL)
+    zl_expr = sym_tr_sign(U_on_sym, ZL)
+    x0_expr = sym_tr_sign(U_on_sym, X_op[0])
+    assert sp.simplify(zl_expr + 1) == 0
+    assert sp.simplify(xl_expr + sp.cos(2 * J1_sym)) == 0
+    assert sp.simplify(yl_expr - sp.cos(2 * J1_sym)) == 0
+    assert sp.simplify(x0_expr - 1) == 0
+    onsite_edge_signs = {
+        "ZL": str(zl_expr),
+        "XL": str(xl_expr),
+        "YL": str(yl_expr),
+        "X0": str(x0_expr),
+    }
+    # Onsite edge triple (Z0, Y0, X0) charges under (Ge, Go) are (-,+), (-,+), (+,+) — NOT projective!
+    Y0 = _site(Y, 0, n)
+    onsite_charges = {
+        "Z0": {"charge_Ge": conj_sign(ZL, Ge), "charge_Go": conj_sign(ZL, Go)},
+        "Y0": {"charge_Ge": conj_sign(Y0, Ge), "charge_Go": conj_sign(Y0, Go)},
+        "X0": {"charge_Ge": conj_sign(X_op[0], Ge), "charge_Go": conj_sign(X_op[0], Go)},
+    }
+    # String operator S_odd = Z0 X1 Z2 commutes with cluster drive (K1, K2, Gtot),
+    # whereas it fails to commute with onsite X2 (and thus with U_onsite)!
+    S_odd_n4 = _site(Z, 0, n) * _site(X, 1, n) * _site(Z, 2, n)
+    assert (S_odd_n4 * K1 - K1 * S_odd_n4) == sp.zeros(1 << n, 1 << n)
+    assert (S_odd_n4 * K2 - K2 * S_odd_n4) == sp.zeros(1 << n, 1 << n)
+    assert (S_odd_n4 * Gtot - Gtot * S_odd_n4) == sp.zeros(1 << n, 1 << n)
+    assert (S_odd_n4 * X_op[2] - X_op[2] * S_odd_n4) != sp.zeros(1 << n, 1 << n)
+    assert (X_op[0] * K1 - K1 * X_op[0]) != sp.zeros(1 << n, 1 << n)
+    assert (X_op[0] * X_op[1] - X_op[1] * X_op[0]) == sp.zeros(1 << n, 1 << n)
+    assert (X_op[0] * X_op[2] - X_op[2] * X_op[0]) == sp.zeros(1 << n, 1 << n)
+
     # Single-impurity fragility theorem: U_imp(dg0) = exp(-i (pi/2 + dg0) X_0)
     # Eigenvalues are exp(-i (pi/2 + dg0)) = -i exp(-i dg0) and exp(+i (pi/2 + dg0)) = +i exp(+i dg0)
     # Their phase separation is pi - 2*dg0 -> deviation from pi is exactly 2*|dg0| (O(dg0), n-independent)!
@@ -457,7 +539,7 @@ def theorem3_cluster_pi_spt():
     assert sp.simplify(ratio + sp.exp(-2 * sp.I * dg0)) == 0
 
     # Certified 80-dps mpmath.iv check of exact half-flux antisymmetry & even-harmonic vanishing
-    # for a concrete 4-level pi-shifted model: E_{k, phi}(chi) = M - sum_{k in K} cos(k - (phi + chi + (M-1)pi)/T)
+    # for a concrete 4-level pi-shifted model: E_{k, phi}(chi) = M - sum_{k in K} cos(k - (phi + chi)/T)
     T = 4
     beta_iv = mp.iv.mpf("6")
     phi0_iv = mp.iv.mpf("37") / 100
@@ -504,12 +586,78 @@ def theorem3_cluster_pi_spt():
             "harmonic_w1_cos": iv_str(f1),
         }
 
+    # Certified 80-dps mpmath.iv clock-length scaling (T=3..8, M=1) for fixed beta=6 and beta=0.5*T^2
+    # Normalization: a_tilde^(M)(beta, chi) = A^(M)(beta, chi) / Zbar_tot^(M)(beta),
+    # where Zbar_tot^(M)(beta) is the uniform Nchi=16 average of Z_tot^(M)(beta, chi).
+    def eval_clock_scaling_iv(T_val, M_val, beta_val_iv, Ngrid=16):
+        def Z_sec_T(phis, ch_iv):
+            tot = mp.iv.mpf(0)
+            if M_val == 1:
+                for m in range(T_val):
+                    k = 2 * mp.iv.pi * m / T_val
+                    for ph in phis:
+                        eff = ph + ch_iv
+                        E = mp.iv.mpf(1) - mp.iv.cos(k - eff / T_val)
+                        tot += mp.iv.exp(-beta_val_iv * E)
+            else:
+                for mask in range(1 << T_val):
+                    if bin(mask).count("1") != M_val:
+                        continue
+                    ks = [2 * mp.iv.pi * m / T_val for m in range(T_val) if (mask >> m) & 1]
+                    for ph in phis:
+                        eff = ph + ch_iv
+                        E = mp.iv.mpf(M_val) - sum(mp.iv.cos(k - eff / T_val) for k in ks)
+                        tot += mp.iv.exp(-beta_val_iv * E)
+            return tot
+        As, Zts = [], []
+        for s in range(Ngrid):
+            ch_s = 2 * mp.iv.pi * s / Ngrid
+            zp = Z_sec_T(phis_pp, ch_s)
+            zm = Z_sec_T(phis_pm, ch_s)
+            As.append(2 * zp - 2 * zm)
+            Zts.append(2 * zp + 2 * zm)
+        Zbar = sum(Zts) / Ngrid
+        at = [a / Zbar for a in As]
+        f0_s = sum(at) / Ngrid
+        f1_s = sum(at[s] * mp.iv.cos(2 * mp.iv.pi * s / Ngrid) for s in range(Ngrid)) * (2 / mp.iv.mpf(Ngrid))
+        f2_s = sum(at[s] * mp.iv.cos(4 * mp.iv.pi * s / Ngrid) for s in range(Ngrid)) * (2 / mp.iv.mpf(Ngrid))
+        asum_s = at[0] + at[Ngrid // 2]
+        assert mp.iv.mpf(0) in asum_s
+        assert mp.iv.mpf(0) in f0_s
+        assert mp.iv.mpf(0) in f2_s
+        assert bool(abs(f1_s).a > 0)
+        return {
+            "a_tilde_chi0": iv_str(at[0]),
+            "harmonic_w1_cos": iv_str(f1_s),
+            "harmonic_w1_nonzero": bool(abs(f1_s).a > 0),
+            "harmonic_w0_contains_0": bool(mp.iv.mpf(0) in f0_s),
+            "harmonic_w2_contains_0": bool(mp.iv.mpf(0) in f2_s),
+            "antisym_sum_contains_0": bool(mp.iv.mpf(0) in asum_s),
+        }
+
+    clock_scaling_iv = {"fixed_beta6": {}, "beta_0p5_T2": {}}
+    for T_val in (3, 4, 5, 6, 7, 8):
+        clock_scaling_iv["fixed_beta6"][f"T={T_val}_M=1"] = eval_clock_scaling_iv(T_val, 1, mp.iv.mpf("6"))
+        clock_scaling_iv["beta_0p5_T2"][f"T={T_val}_M=1"] = eval_clock_scaling_iv(T_val, 1, mp.iv.mpf(T_val * T_val) / 2)
+
     return {
         "name": "1D Z_2 x Z_2 cluster pi-SPT staircase, edge algebra & many-handed half-flux theorem",
         "n4_staircase_identity_exact": True,
         "n4_gates_commute_Ge_Go": True,
         "edge_operator_table_n4": edge_table,
         "static_cluster_edge_signs": static_edge_signs,
+        "onsite_comparator_n4": {
+            "fixed_point_max_sector_spec_diff_80dps": mp.nstr(max_onsite_iso_err, 8),
+            "edge_conjugation_signs": onsite_edge_signs,
+            "onsite_edge_triple_charges": onsite_charges,
+            "S_odd_commutes_cluster_not_onsite": True,
+        },
+        "clock_length_scaling_M1_80dps": clock_scaling_iv,
+        "pbc_local_staircase_obstruction": (
+            "In the fixed-order drive U_int U_x U_cl on a periodic ring, X_j X_{j+1} anticommutes with "
+            "K_{j-1}, K_j, K_{j+1}; enforcing [u_t, u_{t'}]=0 for |t-t'|>=2 forces all K_j into one step t0 "
+            "and all X_j X_{j+1} into t0+1 (a global two-layer parallel-round extension, not a fixed-block local staircase)."
+        ),
         "single_impurity_phase_ratio": str(ratio),
         "single_impurity_pi_deviation_formula": "2 * |delta_g0| (O(delta_g0), independent of n)",
         "many_handed_halfflux_80dps": mh_certs,

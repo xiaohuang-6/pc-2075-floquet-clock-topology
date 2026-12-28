@@ -7,7 +7,7 @@ Validates:
   2. Independent Python/NumPy/SymPy/mpmath verification of all simulation tables,
      analytic certificates, primary-source audit hygiene (zero hardcoded verified/confirmed booleans),
      and trace schema/leak freedom
-  3. --run-tamper: 22 real mathematical, code, audit, and manifest tamper tests
+  3. --run-tamper: 26 real mathematical, code, audit, and manifest tamper tests
      executed against isolated temporary copies, confirming every single tamper is rejected
 """
 from __future__ import annotations
@@ -119,14 +119,24 @@ def verify_repo(repo: Path, skip_manifest: bool = False) -> dict[str, str]:
         raise ValueError(f"Trivial cylinder edge count nonzero: {sim['cyl_edge_triv_Jc_pos']}")
     if sim["max_staircase_embed_err"] >= 1e-12:
         raise ValueError(f"Staircase embedding error too large: {sim['max_staircase_embed_err']}")
+    if sim["max_nonadj_comm_err"] >= 1e-12:
+        raise ValueError(f"Non-adjacent gate commutator violation: {sim['max_nonadj_comm_err']}")
     if sim["max_manyhand_comm_HJc_err"] >= 1e-12:
         raise ValueError(f"Many-hand [H,Jc] too large: {sim['max_manyhand_comm_HJc_err']}")
     if sim["max_manyhand_krylov_eval_err"] >= 1e-12:
         raise ValueError(f"Many-hand Krylov mismatch: {sim['max_manyhand_krylov_eval_err']}")
+    if sim["max_manyhand_direct_vs_krylov_err"] >= 1e-12:
+        raise ValueError(f"Many-hand direct ED vs Krylov mismatch: {sim['max_manyhand_direct_vs_krylov_err']}")
     if sim["max_sector_leak_err"] >= 1e-12 or sim["max_sector_unitarity_err"] >= 1e-12:
         raise ValueError("Sector symmetry leak or unitarity violation")
     if sim["max_halfflux_antisym_err"] >= 1e-10:
         raise ValueError(f"Half-flux antisymmetry error too large: {sim['max_halfflux_antisym_err']}")
+    if sim["onsite_fixed_max_sector_spec_diff"] >= 1e-12:
+        raise ValueError(f"Onsite fixed-point isospectrality mismatch: {sim['onsite_fixed_max_sector_spec_diff']}")
+    if sim["onsite_fixed_XL_formula_err"] >= 1e-12:
+        raise ValueError(f"Onsite X_L formula mismatch: {sim['onsite_fixed_XL_formula_err']}")
+    if not (0.75 < sim["afai_Q0_top_w_Vd08_seed3"] < 0.95 and 0.75 < sim["afai_Q0_top_w_Vd08_seed4"] < 0.90):
+        raise ValueError("Unexpected unrounded Vd=0.8 AFAI top zero-gap weights")
     summary["SIM_SUMMARY_OK"] = "PASS"
 
     # 2. RLBL phase diagram: integer quantization & trivial vs anomalous contrast
@@ -191,56 +201,66 @@ def verify_repo(repo: Path, skip_manifest: bool = False) -> dict[str, str]:
         raise ValueError(f"Cylinder circle identity failed: {max_circ_err}")
     summary["RLBL_CYL_OK"] = f"PASS(circ_err={max_circ_err:.2e})"
 
-    # 5. Disordered AFAI flux-pump spectral flow quantization
+    # 5. Finite-sample disordered AFAI unrounded weighted spectral flow
     afai_rows = load_csv(data / "rlbl_afai_disorder.csv")
     if len(afai_rows) < 6:
         raise ValueError("Too few AFAI disorder rows")
     for r in afai_rows:
         if float(r["max_unit_err"]) > 1e-12:
             raise ValueError("AFAI unitarity failure")
-        q0t, qpit = int(r["Q0_top"]), int(r["Qpi_top"])
-        q0b, qpib = int(r["Q0_bot"]), int(r["Qpi_bot"])
+        q0tw, qpitw = float(r["Q0_top_w"]), float(r["Qpi_top_w"])
+        q0bw, qpibw = float(r["Q0_bot_w"]), float(r["Qpi_bot_w"])
+        q0tot, qpitot = float(r["Q0_tot_w"]), float(r["Qpi_tot_w"])
+        if abs((q0tw + q0bw) - q0tot) > 1e-9 or abs((qpitw + qpibw) - qpitot) > 1e-9:
+            raise ValueError("AFAI top+bot weight sum inconsistent with total")
+        if abs(q0tot - round(q0tot)) > 1e-6 or abs(qpitot - round(qpitot)) > 1e-6:
+            raise ValueError(f"AFAI total crossing sum not integer: ({q0tot},{qpitot})")
         if r["phase"] == "trivial":
-            if (q0t, qpit, q0b, qpib) != (0, 0, 0, 0):
-                raise ValueError(f"Trivial AFAI nonzero flow: {(q0t, qpit, q0b, qpib)}")
+            if max(abs(q0tw), abs(qpitw), abs(q0bw), abs(qpibw)) > 0.05:
+                raise ValueError(f"Trivial AFAI nonzero weighted flow: {(q0tw, qpitw, q0bw, qpibw)}")
         else:
-            if abs(q0t) != 1 or abs(qpit) != 1 or q0t != qpit:
-                raise ValueError(f"Anomalous AFAI top edge flow mismatch: Q0={q0t}, Qpi={qpit}")
-            if q0b != -q0t or qpib != -qpit:
-                raise ValueError(f"Anomalous AFAI bottom edge not opposite top: top=({q0t},{qpit}) bot=({q0b},{qpib})")
-    summary["RLBL_AFAI_OK"] = f"PASS({len(afai_rows)}_runs)"
+            if not (0.70 < q0tw < 1.10 and 0.70 < qpitw < 1.10):
+                raise ValueError(f"Anomalous AFAI top weighted flow out of range: ({q0tw}, {qpitw})")
+            if not (-1.10 < q0bw < -0.70 and -1.10 < qpibw < -0.70):
+                raise ValueError(f"Anomalous AFAI bot weighted flow out of range: ({q0bw}, {qpibw})")
+    summary["RLBL_AFAI_OK"] = f"PASS({len(afai_rows)}_runs_unrounded)"
 
-    # 6. Pure static real-time clock-locked transport
+    # 6. Finite-time pure static real-time drift
     tr_rows = load_csv(data / "rlbl_clock_transport.csv")
     finals = {}
+    fwd_vals = []
     for r in tr_rows:
         if float(r["norm_err"]) > 1e-10:
             raise ValueError(f"Transport norm error too large: {r['norm_err']}")
+        if r["case"] == "anom_top_fwd" and float(r["tau"]) > 0.0:
+            fwd_vals.append(float(r["dx_over_dw"]))
         if abs(float(r["tau"]) - 8.0) < 1e-9:
             finals[r["case"]] = float(r["dx_over_dw"])
     for key in ("anom_top_fwd", "anom_top_bwd", "anom_bulk_fwd", "triv_top_fwd"):
         if key not in finals:
             raise ValueError(f"Missing final transport row for {key}")
+    if len(fwd_vals) < 6 or min(fwd_vals) < -1.35 or max(fwd_vals) > -0.70:
+        raise ValueError(f"Anomalous fwd drift range unexpected: {fwd_vals}")
     if abs(abs(finals["anom_top_fwd"]) - 1.0) > 0.10 or abs(abs(finals["anom_top_bwd"]) - 1.0) > 0.15:
         raise ValueError(f"Anomalous top fwd/bwd drift not ~+/-1: fwd={finals['anom_top_fwd']}, bwd={finals['anom_top_bwd']}")
     if abs(finals["anom_top_fwd"] - finals["anom_top_bwd"]) > 0.15:
-        # Both fwd (dx<0, dw>0) and bwd (dx>0, dw<0) carry the SAME quantized ratio dx/dw!
         raise ValueError(f"Anomalous fwd vs bwd ratio mismatch: {finals['anom_top_fwd']} vs {finals['anom_top_bwd']}")
     if abs(finals["anom_bulk_fwd"]) > 0.10 or abs(finals["triv_top_fwd"]) > 0.10:
         raise ValueError(f"Bulk/trivial drift not near 0: bulk={finals['anom_bulk_fwd']}, triv={finals['triv_top_fwd']}")
     summary["RLBL_TRANSPORT_OK"] = "PASS"
 
-    # 7. Staircase embedding & many-handed Krylov identity
+    # 7. Local b=2 staircase & 2-layer extension checks (both chi and chi+pi directly!)
     st_rows = load_csv(data / "spt_staircase_checks.csv")
-    if len(st_rows) < 6:
-        raise ValueError("Too few staircase check rows")
+    if len(st_rows) < 16:
+        raise ValueError(f"Too few staircase check rows: {len(st_rows)}")
     for r in st_rows:
-        for col in ("staircase_err", "last_gate_err", "comm_HJc_err", "krylov_eval_err"):
+        for col in ("staircase_err", "last_gate_err", "max_nonadj_comm_err", "comm_HJc_err",
+                    "krylov_eval_err_chi", "krylov_eval_err_chi_pi"):
             if float(r[col]) >= 1e-12:
                 raise ValueError(f"Staircase check failed: {r['case']} M={r['M']} {col}={r[col]}")
     summary["SPT_STAIRCASE_OK"] = f"PASS({len(st_rows)}_cases)"
 
-    # 8. Multi-seed even-n Z2xZ2 pi-SPT scaling: OBC << PBC, fixed exact, single-imp fragile
+    # 8. Multi-seed even-n Z2xZ2 pi-SPT & onsite comparator scaling
     sc_rows = load_csv(data / "spt_scaling_obc_pbc.csv")
     by_mn = {}
     for r in sc_rows:
@@ -249,37 +269,94 @@ def verify_repo(repo: Path, skip_manifest: bool = False) -> dict[str, str]:
         by_mn.setdefault((r["model"], int(r["n"])), []).append(float(r["pi_pp_mp_over_d"]))
     for n in (4, 6, 8, 10):
         med_fix = float(np.median(by_mn[("pi_spt_fixed_obc", n)]))
+        med_onf = float(np.median(by_mn[("onsite_fixed_obc", n)]))
         med_obc = float(np.median(by_mn[("pi_spt_pert_obc", n)]))
+        med_loc = float(np.median(by_mn[("pi_spt_pert_obc_local", n)]))
         med_pbc = float(np.median(by_mn[("pi_spt_pert_pbc", n)]))
-        if med_fix > 1e-11:
-            raise ValueError(f"Fixed-point pi-SPT not exact at n={n}: {med_fix}")
-        if n >= 8 and not (med_obc < 0.01 and med_pbc > 0.1 and med_pbc > 20.0 * med_obc):
-            raise ValueError(f"OBC vs PBC contrast failed at n={n}: obc={med_obc}, pbc={med_pbc}")
+        med_onp = float(np.median(by_mn[("onsite_pert_obc", n)]))
+        if med_fix > 1e-11 or med_onf > 1e-11:
+            raise ValueError(f"Fixed-point pi-SPT or onsite not exact at n={n}: fix={med_fix}, onf={med_onf}")
+        if n >= 8 and not (med_obc < 0.01 and med_loc < 0.01 and med_pbc > 0.1 and med_pbc > 20.0 * med_obc):
+            raise ValueError(f"OBC vs PBC contrast failed at n={n}: obc={med_obc}, loc={med_loc}, pbc={med_pbc}")
+        if n >= 8 and med_onp <= 20.0 * med_loc:
+            raise ValueError(f"Onsite perturbed failed to split vs local pi-SPT at n={n}: onp={med_onp}, loc={med_loc}")
     if float(np.median(by_mn[("pi_spt_pert_obc", 10)])) >= float(np.median(by_mn[("pi_spt_pert_obc", 6)])):
         raise ValueError("Perturbed pi-SPT ratio did not shrink from n=6 to n=10")
-    # Single-impurity edge-flip must grow linearly relative to shrinking level spacing d!
     imp6 = float(np.median(by_mn[("single_imp_obc", 6)]))
     imp10 = float(np.median(by_mn[("single_imp_obc", 10)]))
     if imp10 <= 1.5 * imp6:
         raise ValueError(f"Single-impurity control did not degrade with n: n6={imp6}, n10={imp10}")
     summary["SPT_SCALING_OK"] = "PASS(n=4,6,8,10)"
 
-    # 9. Many-handed static half-flux antisymmetry A^(M)(chi) + A^(M)(chi+pi) == 0
+    # 9. Many-handed static half-flux antisymmetry: DIRECT ED at both chi and chi+pi!
     mh_rows = load_csv(data / "spt_manyhand_clock.csv")
-    fixed_seen = 0
+    fixed_seen = local_pert_seen = pbc_2l_seen = onsite_fix_seen = 0
     for r in mh_rows:
+        if float(r["max_nonadj_comm_err"]) >= 1e-12:
+            raise ValueError(f"Non-adjacent comm violation in manyhand row: {r['model']} M={r['M']}")
+        if float(r["direct_vs_krylov_chi"]) >= 1e-12 or float(r["direct_vs_krylov_chi_pi"]) >= 1e-12:
+            raise ValueError(f"Direct ED vs Krylov mismatch: {r['model']} M={r['M']} chi={r['chi']}")
         if r["model"] == "pi_spt_fixed_obc":
             fixed_seen += 1
             if abs(float(r["antisym_sum"])) >= 1e-10:
                 raise ValueError(f"Half-flux antisymmetry broken at M={r['M']} chi={r['chi']}: {r['antisym_sum']}")
+        elif r["model"] == "onsite_fixed_obc":
+            onsite_fix_seen += 1
+            if abs(float(r["antisym_sum"])) >= 1e-10:
+                raise ValueError(f"Onsite fixed antisymmetry broken: {r['antisym_sum']}")
+        elif r["model"] == "pi_spt_pert_obc_local":
+            local_pert_seen += 1
+            if r["embedding_type"] != "local_b2_staircase":
+                raise ValueError("pi_spt_pert_obc_local bad embedding_type")
+        elif r["model"] == "pi_spt_pert_pbc_2layer":
+            pbc_2l_seen += 1
+            if r["embedding_type"] != "global_2layer_ext":
+                raise ValueError("pi_spt_pert_pbc_2layer must be labeled global_2layer_ext")
         elif r["model"] == "static_spt_fixed_obc":
             if abs(float(r["A_chi"])) >= 1e-10:
                 raise ValueError(f"Static cluster SPT A(chi) nonzero: {r['A_chi']}")
-    if fixed_seen < 12:
-        raise ValueError("Missing fixed pi-SPT many-hand rows")
-    summary["SPT_MANYHAND_OK"] = f"PASS({len(mh_rows)}_rows)"
+    if not (fixed_seen == 15 and local_pert_seen == 15 and pbc_2l_seen == 15 and onsite_fix_seen == 15):
+        raise ValueError(f"Unexpected manyhand counts: fix={fixed_seen}, loc={local_pert_seen}, pbc={pbc_2l_seen}, on={onsite_fix_seen}")
+    summary["SPT_MANYHAND_OK"] = f"PASS({len(mh_rows)}_rows_direct_both_twists)"
 
-    # 10. Single-eigenstate order & edge operator algebra
+    # 9b. Clock-length scaling table (fixed block b=2, stated normalization, nonzero odd harmonic)
+    cs_rows = load_csv(data / "spt_clock_scaling.csv")
+    if len(cs_rows) < 100:
+        raise ValueError(f"Too few clock scaling rows: {len(cs_rows)}")
+    scaled_M1_f1 = {}
+    fixed_M1_f1 = {}
+    rel_pi_T6 = []
+    rel_on_T6 = []
+    for r in cs_rows:
+        if r["direct_ed_checked"] == "true":
+            if float(r["max_nonadj_comm_err"]) >= 1e-12 or float(r["max_direct_vs_krylov_err"]) >= 1e-12:
+                raise ValueError(f"Clock scaling direct ED mismatch: {r['model']} T={r['T']} M={r['M']}")
+        if r["model"] == "pi_spt_fixed_obc_local":
+            if float(r["max_halfflux_err_norm"]) >= 1e-10:
+                raise ValueError(f"Fixed clock scaling half-flux err too large: {r['max_halfflux_err_norm']}")
+            if float(r["even_f0_abs"]) >= 1e-10 or float(r["even_f2_abs"]) >= 1e-10:
+                raise ValueError(f"Fixed clock scaling even harmonic nonzero: f0={r['even_f0_abs']}, f2={r['even_f2_abs']}")
+            if int(r["M"]) == 1 and int(r["seed"]) == 0:
+                if r["beta_scheme"] == "beta_0p5_T2":
+                    scaled_M1_f1[int(r["T"])] = float(r["odd_f1_mag"])
+                elif r["beta_scheme"] == "fixed_beta6":
+                    fixed_M1_f1[int(r["T"])] = float(r["odd_f1_mag"])
+        if int(r["T"]) == 6 and int(r["M"]) == 1 and r["beta_scheme"] == "beta_0p5_T2":
+            if r["model"] == "pi_spt_pert_obc_local":
+                rel_pi_T6.append(float(r["max_halfflux_err_norm"]) / float(r["odd_f1_mag"]))
+            elif r["model"] == "onsite_pert_obc":
+                rel_on_T6.append(float(r["max_halfflux_err_norm"]) / float(r["odd_f1_mag"]))
+    if not (len(scaled_M1_f1) >= 4 and min(scaled_M1_f1.values()) > 0.005):
+        raise ValueError(f"beta=0.5*T^2 odd harmonic unexpectedly tiny: {scaled_M1_f1}")
+    if not (len(fixed_M1_f1) >= 4 and fixed_M1_f1[max(fixed_M1_f1)] < 0.3 * fixed_M1_f1[min(fixed_M1_f1)]):
+        raise ValueError(f"fixed beta=6 odd harmonic failed to decay with T: {fixed_M1_f1}")
+    if scaled_M1_f1[6] <= 3.0 * fixed_M1_f1[6]:
+        raise ValueError(f"beta=0.5*T^2 did not lift T=6 I_T/I_0 suppression: {scaled_M1_f1[6]} vs {fixed_M1_f1[6]}")
+    if float(np.median(rel_on_T6)) <= 1000.0 * float(np.median(rel_pi_T6)):
+        raise ValueError(f"T=6 relative half-flux error contrast failed: onsite={np.median(rel_on_T6)} vs pi={np.median(rel_pi_T6)}")
+    summary["SPT_CLOCK_SCALING_OK"] = f"PASS({len(cs_rows)}_rows)"
+
+    # 10. Single-eigenstate order, onsite X0 & edge operator algebra
     eo_rows = {r["model"]: r for r in load_csv(data / "spt_eigenstate_order.csv")}
     if abs(float(eo_rows["pi_spt_fixed"]["mean_abs_ZL_edge_flip"]) + 1.0) > 1e-12:
         raise ValueError("pi-SPT fixed Z_L flip != -1")
@@ -291,6 +368,16 @@ def verify_repo(repo: Path, skip_manifest: bool = False) -> dict[str, str]:
         raise ValueError("pi-SPT fixed string order != 1")
     if float(eo_rows["trivial_fixed"]["mean_abs_string_order"]) > 0.25:
         raise ValueError("trivial string order too large")
+    # Distinguishing tests vs symmetric onsite drive!
+    if float(eo_rows["onsite_fixed"]["mean_abs_string_order"]) > 1e-10:
+        raise ValueError("onsite_fixed should have zero cluster string order")
+    if abs(float(eo_rows["onsite_fixed"]["mean_abs_X0"]) - 1.0) > 1e-12:
+        raise ValueError("onsite_fixed should have |<X0>| == 1")
+    if abs(float(eo_rows["pi_spt_fixed"]["mean_abs_X0"])) > 1e-10:
+        raise ValueError("pi_spt_fixed should have |<X0>| == 0")
+    exp_xl = float(eo_rows["onsite_fixed"]["expected_onsite_XL_sign"])
+    if abs(float(eo_rows["onsite_fixed"]["mean_abs_XL_edge_flip"]) - exp_xl) > 1e-10:
+        raise ValueError("onsite_fixed X_L sign != -cos(2J1)")
     summary["SPT_ORDER_OK"] = "PASS"
 
     # 11. Analytic certificates (recheck 80-dps Magnus bound & interval containment!)
@@ -318,6 +405,16 @@ def verify_repo(repo: Path, skip_manifest: bool = False) -> dict[str, str]:
         mh = t3["many_handed_halfflux_80dps"][mk]
         if not (mh["antisym_sum_contains_0"] and mh["harmonic_w0_contains_0"] and mh["harmonic_w2_contains_0"] and mh["harmonic_w1_nonzero"]):
             raise ValueError(f"Theorem 3 80-dps cert failed for {mk}")
+    cs_iv = t3["clock_length_scaling_M1_80dps"]
+    for Tk in ("T=3_M=1", "T=4_M=1", "T=5_M=1", "T=6_M=1", "T=7_M=1", "T=8_M=1"):
+        for sch in ("fixed_beta6", "beta_0p5_T2"):
+            c = cs_iv[sch][Tk]
+            if not (c["antisym_sum_contains_0"] and c["harmonic_w0_contains_0"] and c["harmonic_w2_contains_0"] and c["harmonic_w1_nonzero"]):
+                raise ValueError(f"Theorem 3 clock scaling cert failed: {sch} {Tk}")
+            if sch == "beta_0p5_T2" and float(c["harmonic_w1_cos"]["mid_float"]) <= 0.6:
+                raise ValueError(f"Single-pair beta=0.5*T^2 odd harmonic did not stay O(1): {Tk} {c['harmonic_w1_cos']}")
+    if float(t3["onsite_comparator_n4"]["fixed_point_max_sector_spec_diff_80dps"]) > 1e-70:
+        raise ValueError("Theorem 3 onsite fixed-point isospectrality cert too large")
     summary["ANALYTIC_CERTS_OK"] = "PASS(80dps)"
 
     # 12. Primary sources audit hygiene (zero hardcoded verified/confirmed booleans!)
@@ -402,11 +499,11 @@ def run_tamper_suite(repo: Path) -> int:
     tests.append(("rlbl_winding_corrupted", True, lambda t: mutate_csv(t, "data/rlbl_phase_diagram.csv", lambda r: r["J_over_pi"] == "0.35" and r["Nk"] == "24", "Wpi", "0.0")))
     tests.append(("rlbl_flat_gap_wrong", True, lambda t: mutate_csv(t, "data/rlbl_phase_diagram.csv", lambda r: r["J_over_pi"] == "0.5", "gap0", "0.4")))
     tests.append(("cyl_circle_identity_broken", True, lambda t: mutate_csv(t, "data/rlbl_cylinder_spectrum.csv", lambda r: True, "Jc", "0.99")))
-    tests.append(("afai_triv_spurious_flow", True, lambda t: mutate_csv(t, "data/rlbl_afai_disorder.csv", lambda r: r["phase"] == "trivial", "Qpi_top", "1")))
-    tests.append(("afai_anom_missing_flow", True, lambda t: mutate_csv(t, "data/rlbl_afai_disorder.csv", lambda r: r["phase"] == "anomalous", "Q0_top", "0")))
+    tests.append(("afai_triv_spurious_flow", True, lambda t: mutate_csv(t, "data/rlbl_afai_disorder.csv", lambda r: r["phase"] == "trivial", "Qpi_top_w", "1.0")))
+    tests.append(("afai_anom_missing_flow", True, lambda t: mutate_csv(t, "data/rlbl_afai_disorder.csv", lambda r: r["phase"] == "anomalous", "Q0_top_w", "0.0")))
     tests.append(("transport_bulk_drift_fake", True, lambda t: mutate_csv(t, "data/rlbl_clock_transport.csv", lambda r: r["case"] == "anom_bulk_fwd" and float(r["tau"]) == 8.0, "dx_over_dw", "0.9")))
     tests.append(("staircase_last_gate_fail", True, lambda t: mutate_csv(t, "data/spt_staircase_checks.csv", lambda r: True, "last_gate_err", "0.1")))
-    tests.append(("krylov_mismatch", True, lambda t: mutate_csv(t, "data/spt_staircase_checks.csv", lambda r: True, "krylov_eval_err", "1e-5")))
+    tests.append(("krylov_mismatch", True, lambda t: mutate_csv(t, "data/spt_staircase_checks.csv", lambda r: True, "krylov_eval_err_chi", "1e-5")))
     tests.append(("sector_leak_fail", True, lambda t: mutate_csv(t, "data/spt_scaling_obc_pbc.csv", lambda r: True, "max_leak", "1e-4")))
     tests.append(("obc_pbc_contrast_broken", True, lambda t: mutate_csv(t, "data/spt_scaling_obc_pbc.csv", lambda r: r["model"] == "pi_spt_pert_pbc" and r["n"] == "10", "pi_pp_mp_over_d", "0.001", all_rows=True)))
     tests.append(("halfflux_antisym_broken", True, lambda t: mutate_csv(t, "data/spt_manyhand_clock.csv", lambda r: r["model"] == "pi_spt_fixed_obc", "antisym_sum", "0.05")))
@@ -414,8 +511,13 @@ def run_tamper_suite(repo: Path) -> int:
     tests.append(("magnus_interval_corrupted", True, lambda t: mutate_json(t, "data/analytic_certs.json", lambda d: d["theorem2"]["magnus_bcor_80dps"]["trivial_J015"]["Omega_4J_plus_Delta"].__setitem__("lo", "2.999"))))
     tests.append(("audit_hardcoded_verified_bool", True, lambda t: mutate_json(t, "data/primary_sources_audit.json", lambda d: d.__setitem__("verified", True))))
     tests.append(("trace_path_leak", True, lambda t: mutate_file(t, "trace/events.jsonl", lambda s: s + '{"schema":"pc-trace/1","input":"/glo' + 'bal/homes/x/foo"}\n')))
+    # 23-26: Revision-1 specific tampers!
+    tests.append(("nonadj_comm_violation", True, lambda t: mutate_csv(t, "data/spt_staircase_checks.csv", lambda r: True, "max_nonadj_comm_err", "0.1")))
+    tests.append(("direct_vs_krylov_chi_pi_mismatch", True, lambda t: mutate_csv(t, "data/spt_manyhand_clock.csv", lambda r: True, "direct_vs_krylov_chi_pi", "1e-4")))
+    tests.append(("afai_unrounded_sum_broken", True, lambda t: mutate_csv(t, "data/rlbl_afai_disorder.csv", lambda r: r["phase"] == "anomalous" and r["Vd"] == "0.8", "Q0_top_w", "0.4")))
+    tests.append(("onsite_distinguish_broken", True, lambda t: mutate_csv(t, "data/spt_eigenstate_order.csv", lambda r: r["model"] == "onsite_fixed", "mean_abs_string_order", "0.9")))
 
-    assert len(tests) == 22
+    assert len(tests) == 26
     rejected = 0
     for name, skip_man, fn in tests:
         with tempfile.TemporaryDirectory() as td:
@@ -438,7 +540,7 @@ def main():
         print(f"{k}={v}")
     if "--run-tamper" in sys.argv:
         n_rej = run_tamper_suite(repo)
-        print(f"TAMPER_TESTS_REJECTED={n_rej}/22")
+        print(f"TAMPER_TESTS_REJECTED={n_rej}/26")
     print("VERIFY_STATUS=PASS")
 
 

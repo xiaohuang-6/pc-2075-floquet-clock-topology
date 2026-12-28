@@ -2,10 +2,10 @@
 
 **Physics Commons problem:** [PC-2075 (`PC-002075`)](https://openrsi.foundation/openrsi-physics/#commons/p/PC-2075)  
 **Scope:** Strictly a **partial result** addressing *topological* intrinsically driven Floquet phases (named alongside discrete time crystals in Ippoliti & Long, arXiv:2509.04410v4, *Phys. Rev. X* **16**, 031030 (2026), Sec. IV).  
-**Disjointness from prior accepted submission `#6439`:** Prior accepted submission [`#6439`](https://github.com/OpenRSI-Foundation/physics-commons/issues/6439) studies a 1D period-doubled Ising discrete time crystal (bulk $\mathbb{Z}_2$ symmetry breaking) in the single-hand ($M=1$) sector using two-energy Chebyshev moments $T_{mL+1}(1-H)$ between adjacent clock projectors to recover local autocorrelations $C_j(m)$, contrasted with an isospectral single-impurity comparator. The present work uses **zero** two-energy Chebyshev autocorrelation witnesses and **zero** Ising DTC models. Instead, it establishes static, spectral, flux-response, and real-time-transport signatures of **two** intrinsically driven Floquet *topological* phases:
+**Disjointness from prior accepted submission `#6439`:** Prior accepted submission [`#6439`](https://github.com/OpenRSI-Foundation/physics-commons/issues/6439) studies a 1D period-doubled Ising discrete time crystal (bulk $\mathbb{Z}_2$ symmetry breaking) in the single-hand ($M=1$) sector using two-energy Chebyshev moments $T_{mL+1}(1-H)$ between adjacent clock projectors to recover local autocorrelations $C_j(m)$, contrasted with an isospectral single-impurity comparator. The present work uses **zero** two-energy Chebyshev autocorrelation witnesses and **zero** Ising DTC models. Instead, it establishes static, spectral, flux-response, and finite-time transport signatures of **two** Floquet topological models:
 
-1. **Pillar 1 — 2D Anomalous Floquet–Anderson Insulator (RLBL 5-step model)** via the commuting static pair $(H, J_c)$, recovering bulk winding invariants $(W_0, W_\pi)$ at zero Chern numbers $(C_0, C_1)=(0,0)$, separating counter-propagating edge branches that cancel in $H$ alone at zero flux $\chi=0$, surviving strong Anderson disorder via quantized flux-insertion spectral flow, and producing quantized clock-locked real-time edge transport under pure static $e^{-iH\tau}$ evolution.
-2. **Pillar 2 — 1D Interacting $\mathbb{Z}_2\times\mathbb{Z}_2$ Floquet $\pi$-Cluster SPT** embedded in the **many-handed** ($M=1,2,3$) static periodic FK clock ladder ($u_{T-1}=\mathbb{1}$), exhibiting an exact symmetry-resolved half-flux antisymmetry $\mathcal{A}^{(M)}(\beta,\chi+\pi)=-\mathcal{A}^{(M)}(\beta,\chi)$ (vanishing even flux harmonics) that survives $\mathbb{Z}_2\times\mathbb{Z}_2$-symmetric disorder and $X_j X_{j+1}$ interactions exponentially in even chain length $n\in\{4,6,8,10\}$ ($\xi_{\mathrm{abs}}=0.752$ sites, $R^2=0.9984$), while collapsing by $>5{,}100\times$ under $\mathbb{Z}_2\times\mathbb{Z}_2$-preserving PBC and contrasting sharply with the static $(1,0)$ cluster SPT, trivial paramagnet, and fragile single-impurity edge-flip control.
+1. **Pillar 1 — 2D RLBL 5-step model (geometry extension: five global 2D driving layers on a $T=5$ periodic FK clock)** via the commuting static pair $(H, J_c)$, recovering finite-grid bulk winding invariants $(W_0, W_\pi)$ approaching $(1,1)$ at zero Chern numbers $(C_0, C_1)=(0,0)$, separating counter-propagating edge branches that cancel in $H$ alone at zero flux $\chi=0$, exhibiting finite-sample half-cylinder edge-weighted flux-insertion spectral flow on disordered $6\times 6$ and $8\times 6$ cylinders (unrounded weights reported verbatim), and producing finite-time real-time edge drift under pure static $e^{-iH\tau}$ evolution.
+2. **Pillar 2 — 1D Interacting $\mathbb{Z}_2\times\mathbb{Z}_2$ Floquet $\pi$-Cluster SPT** embedded in the **many-handed** ($M=1,2,3$) static periodic FK clock ladder ($u_{T-1}=\mathbb{1}$), with **exact local fixed-block ($b=2$ qubits/block, $T=n/2+1$) open staircases** satisfying $[u_t, u_{t'}]=0$ identically for $|t-t'|\ge 2$ (both clean and perturbed interacting drives), contrasted with (i) a clearly labeled **global two-layer parallel-round extension** ($T=4$) for apples-to-apples OBC vs PBC many-handed comparison (the earlier invalid $T=8$ embedding with a global $XX$ layer at step 5 is withdrawn), and (ii) a **symmetric onsite drive comparator** that is identically isospectral in every charge sector at the fixed point, separated by edge-operator algebra, cluster string order, and perturbation stability.
 
 ---
 
@@ -25,13 +25,15 @@ S = (\mathbb{1} - H) + i J_c.
 $$
 In the single-hand Krylov sector with Floquet eigenphase $\phi$ and clock angle $\theta_m=(2\pi m-\phi)/T$, $S\ket{\Psi}=e^{-i\theta_m}\ket{\Psi}$, $H\ket{\Psi}=(1-\cos\theta_m)\ket{\Psi}$, and $J_c\ket{\Psi}=-\sin\theta_m\ket{\Psi}$ (symbolically verified for $T=3,4,5$). Because $E(\theta)=1-\cos\theta$ is even while $dE/d\theta=\sin\theta$ is odd, $H$ alone at $\chi=0$ folds $+\theta$ and $-\theta$ onto the same energy with opposite velocities, canceling total net chiral edge crossings on a cylinder. The commuting pair $(H,J_c)$ bijects $\theta\in[-\pi,\pi)$ onto the unit circle $(1-E)^2+J_c^2=1$, separating the $J_c>0$ and $J_c<0$ branches.
 
-### Theorem 2 — RLBL 5-Step Solvable Point, Exact Duality, and Magnus/BCH Bound
+### Theorem 2 — RLBL 5-Step Solvable Point, Exact Duality, and Magnus/BCH Bound (Geometry Extension)
 
-Consider the 2D bipartite square-lattice 5-step drive (`1212.3324v2`, Eqs. (4), (7), (8)) with four hopping steps of angle $J$ along displacements $(0,0),(1,0),(1,1),(0,1)$ followed by staggered sublattice potential $\Delta\sigma_z$ (clock period $T=5$):
+**Geometry extension note:** Unlike the 1D geometrically local spin–clock ladder of `2509.04410v4` Eq. (17), Pillar 1 couples a $T=5$ periodic clock ring to **five global 2D driving layers** $u_0,\dots,u_4$ on a 2D cylinder (and corresponding $2\times 2$ Bloch matrices at each $(k_x,k_y)$) — a higher-dimensional geometry extension in the spirit of `2509.04410v4` fn. 3.
+
+For the 2D bipartite square-lattice 5-step drive (`1212.3324v2`, Eqs. (4), (7), (8)) with four hopping steps of angle $J$ along displacements $(0,0),(1,0),(1,1),(0,1)$ followed by staggered sublattice potential $\Delta\sigma_z$:
 
 - **Exact flat-bulk solvable point ($J=\pi/2$):** Symbolically, $U(\mathbf{k}; \pi/2, \Delta) = \mathrm{diag}(e^{-i\Delta}, e^{+i\Delta})$ identically for all $(k_x,k_y)$, giving flat bulk bands at $\phi=\pm\Delta$ with $C_0=C_1=0$. On an open-$y$ cylinder ($L_y=3$ minimal strip checked symbolically), bulk sites stay pinned at $e^{\mp i\Delta}$ while the decoupled edge orbitals $(y=0,B)$ and $(y=L_y-1,A)$ carry chiral eigenvalues $-e^{+i(\Delta-k_x)}$ and $-e^{-i(\Delta-k_x)}$, winding across **both** the $0$- and $\pi$-gaps.
 - **Exact same-momentum half-trace duality:** At 80-dps precision, $\frac{1}{2}\operatorname{Tr} U(\mathbf{k};\pi/2-J,\Delta) = \frac{1}{2}\operatorname{Tr} U(\mathbf{k};J,\Delta)$ at the *same* $(k_x,k_y)$ to $\le 3.16\times 10^{-81}$ for both $\Delta=0$ and $\Delta=0.25$.
-- **High-symmetry traces & critical point:** $\frac{1}{2}\operatorname{Tr} U(0,0)=\cos\Delta\cos(4J)$, while at $(0,\pi),(\pi,0),(\pi,\pi)$ it equals $\cos\Delta$. At $\Delta=0$, the $\pi$-gap closes exactly at $(0,0)$ and $J_c=\pi/4$, **identically saturating** the Moan–Niesen Magnus convergence threshold $\Omega=\sum_{s=1}^5\|H_s\|_{\mathrm{op}}=4J+|\Delta|=\pi$. For $\Delta=0.25$, the $(0,0)$ half-gap from $\pi$ is exactly $\Delta=0.25$ ($\frac{1}{2}\operatorname{Tr} U(0,0)=-0.9689124\ldots$), while a $40\times 40$ scan at $J=\pi/4$ finds $\min(1+\frac{1}{2}\operatorname{Tr} U)=\min(1-\frac{1}{2}\operatorname{Tr} U)=2.06\times 10^{-3}$ (and $N_k=24$ gives `gap0 = gappi = 0.0118`), showing simultaneous off-$(0,0)$ gap closing at $J_c=\pi/4$.
+- **High-symmetry traces & critical point:** $\frac{1}{2}\operatorname{Tr} U(0,0)=\cos\Delta\cos(4J)$, while at $(0,\pi),(\pi,0),(\pi,\pi)$ it equals $\cos\Delta$. At $\Delta=0$, the $\pi$-gap closes exactly at $(0,0)$ and $J_c=\pi/4$, **identically saturating** the Moan–Niesen Magnus convergence threshold $\Omega=\sum_{s=1}^5\|H_s\|_{\mathrm{op}}=4J+|\Delta|=\pi$. For $\Delta=0.25$, the $(0,0)$ half-gap from $\pi$ is exactly $\Delta=0.25$ ($\frac{1}{2}\operatorname{Tr} U(0,0)=-0.9689124\ldots$), while a $40\times 40$ scan at $J=\pi/4$ finds $\min(1+\frac{1}{2}\operatorname{Tr} U)=\min(1-\frac{1}{2}\operatorname{Tr} U)=2.06\times 10^{-3}$ (and $N_k=24$ gives `gap0 = gappi = 0.0118`).
 
 | Case | $\Omega = 4J+|\Delta|$ (80-dps `mpmath.iv`) | $\pi - \Omega$ | Below $\pi$? | Step log safe ($J<\pi$)? |
 | --- | --- | --- | --- | --- |
@@ -42,28 +44,32 @@ Consider the 2D bipartite square-lattice 5-step drive (`1212.3324v2`, Eqs. (4), 
 | Anomalous ($J=0.35\pi,\Delta=0.25$) | `4.6482297150...` (width `2.53e-80`) | `-1.5066370614...` | no | yes |
 | Flat anomalous ($J=0.50\pi,\Delta=0.25$) | `6.5331853071...` (width `8.43e-81`) | `-3.3915926535...` | no | yes |
 
-### Theorem 3 — 1D $\mathbb{Z}_2\times\mathbb{Z}_2$ Cluster $\pi$-SPT Staircase, Edge Algebra & Many-Handed Half-Flux Antisymmetry
+### Theorem 3 — 1D $\mathbb{Z}_2\times\mathbb{Z}_2$ Cluster $\pi$-SPT Local Staircase, Onsite Comparator & Many-Handed Half-Flux Antisymmetry
 
-For the open-chain drive $U_F=(\prod_{j=0}^{n-1}e^{-ig_j X_j})(\prod_{j=1}^{n-2}e^{-iJ_j Z_{j-1}X_j Z_{j+1}})$ with $\mathbb{Z}_2\times\mathbb{Z}_2$ symmetry $G_e=\prod_{j\text{ even}}X_j$, $G_o=\prod_{j\text{ odd}}X_j$ (classified in $H^2(G,U(1))\times H^1(G,U(1))\cong \mathbb{Z}_2^3$; `1602.02157v2`, Eq. (11) & Sec. VII):
+For the open-chain drive $U_F=(\prod_{j=0}^{n-1}e^{-ig_j X_j})(\prod_{j=1}^{n-2}e^{-iJ_j Z_{j-1}X_j Z_{j+1}})$ with $\mathbb{Z}_2\times\mathbb{Z}_2$ symmetry $G_e=\prod_{j\text{ even}}X_j$, $G_o=\prod_{j\text{ odd}}X_j$ (classification $H^2(G,U(1))\times H^1(G,U(1))\cong \mathbb{Z}_2^3$; `1602.02157v2`, Eq. (11) & Sec. VII):
 
-- **Exact staircase & commutator proofs ($n=4$):** With $u_0=u_3=\mathbb{1}$, $u_1=e^{-ig_0X_0}e^{-iJ_1 K_1}$, $u_2=e^{-ig_3X_3}e^{-ig_2X_2}e^{-ig_1X_1}e^{-iJ_2 K_2}$, $[X_0,K_2]=[K_1,K_2]=[X_a,X_b]=0$ gives $u_3u_2u_1u_0=U_F$ identically (verified to $<10^{-75}$ at 80 dps), with $[G_e,u_t]=[G_o,u_t]=0$.
-- **Edge charge-pump algebra ($g_j=\pi/2$, arbitrary $J_j$):** $\bar{Z}_L=Z_0$ (charge $(-,+)$), $\bar{X}_L=X_0 Z_1$ ($(+,-)$), and $\bar{Y}_L=Y_0 Z_1$ ($(-,-)$) satisfy $U_F^\dagger(\bar{Z}_L,\bar{X}_L,\bar{Y}_L)U_F=(-\bar{Z}_L,-\bar{X}_L,+\bar{Y}_L)$ (same signs at the right edge with $\bar{Z}_R=Z_{n-1},\bar{X}_R=X_{n-1}Z_{n-2},\bar{Y}_R=Y_{n-1}Z_{n-2}$ and swapped $(G_e,G_o)$ charges on $\bar{Z}_R,\bar{X}_R$). In the static $(1,0)$ cluster SPT ($g_j=0$), all three signs are $+1$.
-- **Many-handed half-flux antisymmetry (`2509.04410v4`, Eq. (25)):** Because $\bar{Z}_L$ maps $\mathcal{H}^{(q_e,q_o)}\to\mathcal{H}^{(-q_e,q_o)}$ while flipping $U_F\mapsto -U_F$ ($\phi\mapsto\phi+\pi$), the exact static spectrum satisfies $\mathrm{Spec}(H^{(M,q_e,q_o)}(\chi+\pi))=\mathrm{Spec}(H^{(M,-q_e,q_o)}(\chi))$ in **every** $M$-handed sector ($1\le M\le T-1$, provided $u_{T-1}=\mathbb{1}$ and $[u_t,u_{t'}]=0$ for $|t-t'|\ge 2$). Defining $\mathcal{A}^{(M)}(\beta,\chi)=Z_{++}^{(M)}+Z_{--}^{(M)}-Z_{+-}^{(M)}-Z_{-+}^{(M)}$, we obtain $\mathcal{A}^{(M)}(\beta,\chi+\pi)=-\mathcal{A}^{(M)}(\beta,\chi)$ identically, so all even flux harmonics $\hat{\mathcal{A}}_{2m}^{(M)}(\beta)=0$ (certified at 80 dps for $M=1,2,3$ with antisymmetry sum widths $\le 2.19\times 10^{-79}$).
-- **Single-impurity fragility:** For $U_{\mathrm{imp}}=e^{-i(\pi/2+\delta g_0)X_0}$, the eigenphase ratio is $-e^{-2i\delta g_0}$, so deviation from $\pi$-pairing is exactly $2|\delta g_0|$ (independent of $n$).
+- **Exact local fixed-block ($b=2$ qubits/block) open staircase:** Partition even $n=2L$ into neighboring 2-qubit blocks $B_m=\{2m,2m+1\}$. For $0\le t\le L-3$, $u_t$ acts strictly on $B_t\cup B_{t+1}=\{2t,2t+1,2t+2,2t+3\}$:
+  $$u_t = e^{-i\lambda_{2t+1}X_{2t+1}X_{2t+2}} e^{-i\lambda_{2t}X_{2t}X_{2t+1}} e^{-i g_{2t+1}X_{2t+1}} e^{-i g_{2t}X_{2t}} e^{-i J_{2t+2}K_{2t+2}} e^{-i J_{2t+1}K_{2t+1}},$$
+  $u_{L-2}$ acts on $B_{L-2}\cup B_{L-1}$ (carrying the remaining $K_{n-3},K_{n-2}$, $X_{n-4\dots n-1}$, and $X_j X_{j+1}$ for $j=n-4\dots n-2$), and $u_{L-1}=u_L=\mathbb{1}$ ($T=L+1=n/2+1$). Every non-adjacent pair $|t-t'|\ge 2$ in $\{0,\dots,T-2\}$ has strictly disjoint support, so $[u_t,u_{t'}]=0$ identically (and $[G_e,u_t]=[G_o,u_t]=0$), even with $\delta g_j\neq 0$ and $\lambda_j\neq 0$. At $\lambda_j=0$ it equals $U_x U_{\mathrm{cl}}$ identically; at $\lambda_j\neq 0$ it defines a strictly local interacting $\mathbb{Z}_2\times\mathbb{Z}_2$-symmetric $\pi$-SPT drive differing from $U_{\mathrm{int}}U_x U_{\mathrm{cl}}$ only by $O(\lambda J)$ block-boundary commutators.
+- **Periodic-boundary obstruction:** For the fixed-order drive $U_{\mathrm{int}} U_x U_{\mathrm{cl}}$ on a periodic ring, each $X_j X_{j+1}$ anticommutes with $K_{j-1}, K_j, K_{j+1}$ (mod $n$). Requiring all $K_j$ to precede $U_{\mathrm{int}}$ while enforcing $[u_t,u_{t'}]=0$ for $|t-t'|\ge 2$ forces all $K_j$ into one step $t_0$ and all $X_j X_{j+1}$ into $t_0+1$ — i.e., a **global two-layer parallel-round extension** ($T=4$: $u_0=U_{\mathrm{cl}}, u_1=U_{\mathrm{int}}U_x, u_2=u_3=\mathbb{1}$), *not* a fixed-block-size local periodic staircase.
+- **Edge charge-pump algebra & half-flux antisymmetry:** At $g_j=\pi/2, \lambda_j=0$, $\bar{Z}_L=Z_0$ ($(-,+)$), $\bar{X}_L=X_0 Z_1$ ($(+,-)$), and $\bar{Y}_L=Y_0 Z_1$ ($(-,-)$) obey $U_F^\dagger(\bar{Z}_L,\bar{X}_L,\bar{Y}_L)U_F=(-\bar{Z}_L,-\bar{X}_L,+\bar{Y}_L)$ (all $+1$ for static $(1,0)$ SPT at $g_j=0$). Because $\bar{Z}_L$ flips $G_e$ while mapping $U_F\mapsto -U_F$, every valid $M$-hand sector obeys $\mathcal{A}^{(M)}(\beta,\chi+\pi)=-\mathcal{A}^{(M)}(\beta,\chi)$ where $\mathcal{A}^{(M)}:=Z_{++}^{(M)}+Z_{--}^{(M)}-Z_{+-}^{(M)}-Z_{-+}^{(M)}$, forcing all even flux harmonics to vanish (certified at 80 dps for $M=1,2,3$ and across $T=3\text{--}8$ for $M=1$ with stated normalization $\tilde{a}^{(M)}=\mathcal{A}^{(M)}/\bar{Z}_{\mathrm{tot}}^{(M)}$).
+- **Symmetric onsite drive comparator (fixed-point isospectrality & distinguishing tests):** Replacing interior $K_j$ with interior $X_j$ rotations ($U_{\mathrm{onsite}}=(\prod_{j=0}^{n-1}e^{-ig_j X_j})(\prod_{j=1}^{n-2}e^{-iJ_j X_j})$) produces **identically isospectral** $(q_e,q_o)$ charge sectors at $g_j=\pi/2,\lambda_j=0$ (certified to `<1e-75` at 80 dps for $n=4$). Therefore fixed-point $\pi$-pairing and $\mathcal{A}^{(M)}(\chi+\pi)=-\mathcal{A}^{(M)}(\chi)$ alone **do not** distinguish the cluster $\pi$-SPT from this onsite drive — they witness $\pi$-pairing between opposite $G_e$ sectors. Distinguishing the two requires: (i) the fractionalized edge conjugation trace signs $(\bar{Z}_L,\bar{X}_L,\bar{Y}_L)=(-1,-1,+1)$ vs $(-1,-\cos 2J_1,+\cos 2J_1)$ (and neutral $(+,+)$ charge on onsite $X_0$, sign $+1$), (ii) cluster string order $S_{\mathrm{odd}}$ (`1` vs `0`, while onsite $\langle|X_0|\rangle$ is `0` vs `1`), or (iii) stability of $\pi$-pairing and half-flux antisymmetry under $\mathbb{Z}_2\times\mathbb{Z}_2$-symmetric perturbations ($\delta g_j X_j+\lambda_j X_j X_{j+1}$).
+- **Single-impurity fragility:** For $U_{\mathrm{imp}}=e^{-i(\pi/2+\delta g_0)X_0}$, the eigenphase ratio is $-e^{-2i\delta g_0}$, giving deviation $2|\delta g_0|$ independent of $n$.
 
 ---
 
 ## 2. Exact Zero-Dependency ISO C++17 Results
 
-Compiled cleanly with `g++ -O2 -std=c++17 -Wall -Wextra -Wpedantic -Werror` (zero warnings, ~18.7 s runtime) from [`src/floquet_clock_sim.cpp`](src/floquet_clock_sim.cpp). Key residuals from [`data/sim_summary.json`](data/sim_summary.json):
+Compiled cleanly with `g++ -O2 -std=c++17 -Wall -Wextra -Wpedantic -Werror` (zero warnings, ~54.7 s runtime) from [`src/floquet_clock_sim.cpp`](src/floquet_clock_sim.cpp). Key residuals from [`data/sim_summary.json`](data/sim_summary.json):
 
 - `max_rlbl_comm_HJc_err = 4.36e-16`, `max_rlbl_unitarity_err = 1.88e-15`, `max_cyl_comm_HJc_err = 6.95e-16`
-- `max_staircase_embed_err = 3.26e-15` (`3.75e-32` for `n4_fixed`), `max_manyhand_comm_HJc_err = 1.06e-15`, `max_manyhand_krylov_eval_err = 2.66e-15`
-- `max_sector_leak_err = 0`, `max_sector_unitarity_err = 1.20e-14`, `max_halfflux_antisym_err = 2.31e-14`
+- `max_staircase_embed_err = 5.64e-15`, **`max_nonadj_comm_err = 0`**, `max_manyhand_comm_HJc_err = 2.83e-15`, `max_manyhand_krylov_eval_err = 4.88e-15`, **`max_manyhand_direct_vs_krylov_err = 7.99e-15`** (both $\chi$ and $\chi+\pi$ directly!)
+- `max_sector_leak_err = 0`, `max_sector_unitarity_err = 1.33e-14`, `max_halfflux_antisym_err = 1.14e-13`
+- `onsite_fixed_max_sector_spec_diff = 2.54e-15`, `onsite_fixed_XL_formula_err = 2.78e-16`
 
-### 2.1 Pillar 1 — RLBL Phase Diagram, Disordered AFAI, and Static Clock-Locked Transport
+### 2.1 Pillar 1 — RLBL Phase Diagram, Finite-Sample Disordered Flow & Finite-Time Drift (Geometry Extension)
 
-Selected rows from [`data/rlbl_phase_diagram.csv`](data/rlbl_phase_diagram.csv) (all Chern numbers satisfy $|C_0|,|C_1|\le 2.5\times 10^{-16}$, winding reconstructed strictly from $S=(\mathbb{1}-H)+iJ_c$):
+Selected rows from [`data/rlbl_phase_diagram.csv`](data/rlbl_phase_diagram.csv) (all Chern numbers $|C_0|,|C_1|\le 2.5\times 10^{-16}$, winding reconstructed from $S=(\mathbb{1}-H)+iJ_c$):
 
 | $J/\pi$ | $\Delta$ | $N_k, N_t$ | $C_0, C_1$ | $W_0$ | $W_\pi$ | $\mathrm{gap}_0$ | $\mathrm{gap}_\pi$ |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -77,34 +83,93 @@ Selected rows from [`data/rlbl_phase_diagram.csv`](data/rlbl_phase_diagram.csv) 
 | `0.75` | `0.25` | `24, 4` | `0, 0` | `NaN` | `NaN` | `0.0118` | `0.0118` |
 | `0.85` | `0.25` | `24, 6` | `0, 0` | `0.0489` | `0.0035` | `0.1470` | `1.2454` |
 
-At $J=0.50\pi$, the midpoint-rule offset drops from `1.0246` ($N_t=4$) to `1.0114` ($N_t=6$), scaling as $(4/6)^2=0.444$ ($O(\Delta t^2)$) toward the exact integer $W_0=W_\pi=1$.
+- **Cylinder joint spectrum ([`data/rlbl_cylinder_spectrum.csv`](data/rlbl_cylinder_spectrum.csv)):** `(1-E)^2 + J_c^2 == 1` to `3.33e-12` across all rows. Top-edge crossings in the $\pi$-gap give `(Jc>0, Jc<0, total) = (+1, -1, 0)` for anomalous (`J=0.35\pi, 0.50\pi`) and `(0, 0, 0)` for trivial (`J=0.15\pi`).
+- **Finite-sample disordered AFAI weighted spectral flow ([`data/rlbl_afai_disorder.csv`](data/rlbl_afai_disorder.csv), $\Delta=0.55$, `1506.00650v1`):** Unrounded half-cylinder weighted sums (and total top+bottom crossing sums, exact `0.0000` by unitarity):
 
-- **Cylinder joint spectrum ([`data/rlbl_cylinder_spectrum.csv`](data/rlbl_cylinder_spectrum.csv)):** `(1-E)^2 + J_c^2 == 1` to machine precision across all rows. Top-edge crossings in the $\pi$-gap give `(Jc>0, Jc<0, total) = (+1, -1, 0)` for both anomalous (`J=0.35\pi, 0.50\pi`) and `(0, 0, 0)` for trivial (`J=0.15\pi`), directly exhibiting $\chi=0$ cancellation and $(H,J_c)$ separation.
-- **Disordered AFAI flux-pump spectral flow ([`data/rlbl_afai_disorder.csv`](data/rlbl_afai_disorder.csv), $\Delta=0.55$, `1506.00650v1`):** Across all 6/6 anomalous disordered cylinders ($6\times 6$ and $8\times 6$, $V_d\in\{0.4,0.5,0.8\}$), continuous half-cylinder weighted Laughlin flow gives exact `(Q0_top, Qpi_top) = (+1, +1)` and `(Q0_bot, Qpi_bot) = (-1, -1)`, vs `(0, 0, 0, 0)` across both trivial runs ($V_d=0,0.4$).
-- **Pure static real-time transport $e^{-iH\tau}$ ([`data/rlbl_clock_transport.csv`](data/rlbl_clock_transport.csv), $\tau=8$, norm error $\le 1.8\times 10^{-15}$):**
-  - `anom_top_fwd` ($J=0.50\pi, k_0=+\pi/2$): `dx = -1.3049`, `dw = +1.2800`, **`dx/dw = -1.0194`** (`top_p = 1.000`)
-  - `anom_top_bwd` ($J=0.50\pi, k_0=-\pi/2$): `dx = +1.4325`, `dw = -1.2800`, **`dx/dw = -1.1191`** (`top_p = 1.000`)
-  - `anom_det_top_fwd` ($J=0.35\pi, k_0=+\pi/2$): `dx = -1.0813`, `dw = +1.2963`, **`dx/dw = -0.8342`** (`top_p = 0.954`)
-  - `anom_bulk_fwd` ($J=0.50\pi$): **`dx/dw = +0.0696`**
-  - `triv_top_fwd` ($J=0.15\pi$): **`dx/dw = -0.0551`**
+| Phase | $L_x\times L_y$ | $J/\pi$ | $V_d$ | seed | $\langle r\rangle_{\mathrm{bulk}}$ | $\mathrm{IPR}_{\mathrm{bulk}}$ | `Q0_top_w` | `Qpi_top_w` | `Q0_bot_w` | `Qpi_bot_w` | `min_ov` |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `trivial` | `6x6` | `0.15` | `0.0` | `0` | `0.2021` | `0.0292` | `0.0000` | `0.0000` | `0.0000` | `0.0000` | `0.5456` |
+| `trivial` | `6x6` | `0.15` | `0.4` | `1` | `0.3439` | `0.0551` | `0.0000` | `0.0000` | `0.0000` | `0.0000` | `0.8072` |
+| `anomalous` | `6x6` | `0.42` | `0.4` | `1` | `0.4266` | `0.1295` | `0.9997` | `1.0000` | `-0.9997` | `-1.0000` | `0.6342` |
+| `anomalous` | `6x6` | `0.42` | `0.4` | `2` | `0.4651` | `0.1454` | `0.9983` | `1.0000` | `-0.9983` | `-1.0000` | `0.6278` |
+| `anomalous` | `6x6` | `0.42` | `0.8` | `3` | `0.4598` | `0.2055` | **`0.8586`** | `1.0000` | `-0.8586` | `-1.0000` | `0.7199` |
+| `anomalous` | `6x6` | `0.42` | `0.8` | `4` | `0.4917` | `0.3001` | **`0.7970`** | `1.0000` | `-0.7970` | `-1.0000` | `0.6758` |
+| `anomalous` | `6x6` | `0.50` | `0.4` | `5` | `0.2752` | `1.0000` | `1.0000` | `1.0000` | `-1.0000` | `-1.0000` | `0.9996` |
+| `anomalous` | `8x6` | `0.42` | `0.5` | `6` | `0.4217` | `0.1330` | `0.9980` | `1.0000` | `-0.9980` | `-1.0000` | `0.6094` |
 
-### 2.2 Pillar 2 — 1D Interacting $\mathbb{Z}_2\times\mathbb{Z}_2$ $\pi$-Cluster SPT & Many-Handed Static Clock Ladder
+  *Honest scope:* At $V_d=0.8$ and $L_y=6$, the unrounded zero-gap top weights drop to `0.8586` and `0.7970` (bulk/edge weight spilling across the $y=L_y/2$ cut), and `mean_r_bulk` reflects small single-sample cylinders (at $J=0.5\pi$, $\mathrm{IPR}=1$ reflects the flat-band limit). These results demonstrate **finite-sample weighted spectral flow** on small cylinders, **not** thermodynamic Anderson localization or exact quantization.
 
-Multi-seed even-$n$ ED medians from [`data/spt_scaling_obc_pbc.csv`](data/spt_scaling_obc_pbc.csv) (12 seeds for $n=4,6,8$; 4 seeds for $n=10$; random $J_j\in[0.5,1.3]$, $\delta g_j\in[-0.08,0.08]$, $\lambda_j\in[-0.06,0.06]$ on $X_j X_{j+1}$; mean spacing $d=2\pi/2^{n-2}$):
+- **Finite-time pure static drift $e^{-iH\tau}$ ([`data/rlbl_clock_transport.csv`](data/rlbl_clock_transport.csv), $\tau\in[1,8]$, norm error $\le 1.8\times 10^{-15}$):**
+  - `anom_top_fwd` ($J=0.50\pi, k_0=+\pi/2$): `dx/dw(tau=8) = -1.0194` (varies over `[-1.2122, -0.8369]`, mean `-1.0242`, std `0.1236`, `top_p = 1.000`)
+  - `anom_top_bwd` ($J=0.50\pi, k_0=-\pi/2$): `dx/dw(tau=8) = -1.1191` (varies over `[-1.2436, -0.8598]`, mean `-1.0373`, std `0.1255`, `top_p = 1.000`)
+  - `anom_det_top_fwd` ($J=0.35\pi, k_0=+\pi/2$): `dx/dw(tau=8) = -0.8342` (varies over `[-0.9180, -0.6770]`, mean `-0.8048`, std `0.0782`, `top_p = 0.954`)
+  - `anom_bulk_fwd` ($J=0.50\pi$): `dx/dw(tau=8) = +0.0696` (range `[-0.1828, +0.0696]`, mean `-0.0414`)
+  - `triv_top_fwd` ($J=0.15\pi$): `dx/dw(tau=8) = -0.0551` (range `[-0.0551, +0.0600]`, mean `+0.0152`)
+
+  *Honest scope:* Because `dx/dw` oscillates with observation time $\tau$ (discrete-$T=5$ clock dispersion of an initially localized orbital), we claim **finite-time chiral drift** distinguishing anomalous edges from bulk/trivial controls, **not** exact quantization of instantaneous drift ratio.
+
+### 2.2 Pillar 2 — 1D Interacting $\mathbb{Z}_2\times\mathbb{Z}_2$ $\pi$-Cluster SPT, Local $b=2$ Staircase & Onsite Comparator
+
+#### Multi-seed even-$n$ scaling ([`data/spt_scaling_obc_pbc.csv`](data/spt_scaling_obc_pbc.csv), 12 seeds for $n=4,6,8$; 4 seeds for $n=10$)
 
 | Model | $n=4$ `pi/d` | $n=6$ `pi/d` | $n=8$ `pi/d` | $n=10$ `pi/d` | $n=10$ `0(++,--)/d` |
 | --- | --- | --- | --- | --- | --- |
-| `pi_spt_fixed_obc` | `7.95e-17` | `5.65e-16` | `4.52e-15` | `2.40e-14` | `2.49e-14` |
+| `pi_spt_fixed_obc` | `7.95e-17` | `5.65e-16` | `4.52e-15` | `1.81e-14` | `1.81e-14` |
+| `onsite_fixed_obc` | `0.00e+00` | `0.00e+00` | `0.00e+00` | `0.00e+00` | `0.00e+00` |
 | `pi_spt_pert_obc` | `3.68e-03` | `7.62e-04` | `2.81e-04` | **`7.38e-05`** | `5.91e-05` |
+| `pi_spt_pert_obc_local` | `3.68e-03` | `7.54e-04` | `2.75e-04` | **`1.77e-05`** | `5.77e-05` |
 | `pi_spt_pert_pbc` | `5.80e-01` | `8.35e-01` | `7.05e-01` | **`3.79e-01`** | `2.89e-01` |
+| `onsite_pert_obc` | `6.09e-02` | `1.44e-01` | `2.62e-01` | **`3.47e-01`** | `2.96e-01` |
 | `static_spt_pert_obc` | `5.55e-01` | `3.35e-01` | `2.49e-01` | **`2.81e-01`** | `5.91e-05` |
 | `trivial_obc` | `1.33e+00` | `3.86e+00` | `1.30e+01` | **`1.25e+01`** | `1.17e-01` |
 | `single_imp_obc` | `4.39e-02` | `5.05e-02` | `5.44e-02` | **`9.67e-02`** | `9.68e-02` |
 
-Log-linear fits for `pi_spt_pert_obc` across $n=4\text{--}10$ give $\xi_{\mathrm{eff}}=1.572$ sites ($R^2=0.9931$) for $\delta_\pi/d$ and $\xi_{\mathrm{abs}}=0.752$ sites ($R^2=0.9984$) for the absolute splitting $\delta_\pi$. At $n=10$, PBC destroys $\pi$-pairing by **$5{,}134\times$**, static $(1,0)$ SPT by **$3{,}810\times$**, and single-impurity control by **$1{,}310\times$**. Note that `static_spt_pert_obc` and `pi_spt_pert_obc` share identical `0(++,--)/d` to every printed digit because $G_{\mathrm{tot}}=\prod_j X_j$ commutes with both $U_x$ and $U_{\mathrm{int}}$ and preserves $(+,+)\leftrightarrow(-,-)$.
+Log-linear fits across $n=4\text{--}10$: `pi_spt_pert_obc` gives $\xi_{\mathrm{eff}}=1.572$ ($R^2=0.9931$, abs $\xi_{\mathrm{abs}}=0.752, R^2=0.9984$); the exact local $b=2$ staircase `pi_spt_pert_obc_local` gives $\xi_{\mathrm{eff}}=1.175$ ($R^2=0.9601$, abs $\xi_{\mathrm{abs}}=0.648, R^2=0.9875$). At $n=10$, `pi_spt_pert_pbc` is `5,134x` (`21,408x` vs local $b=2$), `onsite_pert_obc` is `4,708x` (`19,634x` vs local $b=2$), `static_spt_pert_obc` is `3,811x` (`15,892x` vs local $b=2$), and `single_imp_obc` is `1,310x` (`5,465x` vs local $b=2$) larger.
 
-- **Many-handed static $H^{(M)}(\chi)$ ([`data/spt_manyhand_clock.csv`](data/spt_manyhand_clock.csv), $n=6,\beta=6$):** Using the exact `T=4` 2-super-site staircase (`u_2=u_3=I`), direct full-matrix ED matches Eq. (25) to `2.66e-15` across $M=1,2,3$. At $\chi=0$, `pi_spt_fixed_obc` gives $\mathcal{A}^{(1)}=-2.3793$, $\mathcal{A}^{(2)}=+3.0086$, $\mathcal{A}^{(3)}=-2.3793$ with $|\mathcal{A}(\chi)+\mathcal{A}(\chi+\pi)|\le 2.31\times 10^{-14}$ (and $\mathcal{A}\approx 0$ at $\chi=\pi/2$). Under perturbation (`pi_spt_pert_obc`), $|\mathcal{A}(\chi)+\mathcal{A}(\chi+\pi)|$ remains $2.2\times 10^{-7}$–$5.8\times 10^{-6}$, vs $2.71\times 10^{-2}$ under PBC at $M=3$ ($4{,}650\times$ larger breaking). For `static_spt_fixed_obc`, $\mathcal{A}^{(1)}(\chi)$ vanishes identically ($\le 1.8\times 10^{-15}$).
-- **Single-eigenstate string order & edge operator algebra ([`data/spt_eigenstate_order.csv`](data/spt_eigenstate_order.csv), $n=6$):** String order equals `1.000` (fixed $\pi$-SPT and static SPT), `0.750` (perturbed OBC $\pi$-SPT), and `0.000` (trivial), while bulk $\langle|Z_2|\rangle\le 1.3\times 10^{-14}$. Edge conjugation signs $\frac{1}{D}\operatorname{Tr}(U^\dagger O U O^\dagger)$ give $(\bar{Z}_L,\bar{X}_L,\bar{Y}_L)=(-1,-1,+1)$ for fixed $\pi$-SPT, $(-0.995,-0.994,+0.999)$ for perturbed OBC $\pi$-SPT, $(+1,+1,+1)$ for static SPT, and $(-0.011,+0.392,-0.004)$ for perturbed PBC.
+#### Many-handed static $H^{(M)}(\chi)$ & $H^{(M)}(\chi+\pi)$ — Direct full-matrix ED on all 105 rows ([`data/spt_manyhand_clock.csv`](data/spt_manyhand_clock.csv), $n=6, T=4, \beta=6$)
+
+All 7 retained embeddings satisfy `max_nonadj_comm_err = 0`, `last_gate_err = 0`, and direct-ED vs Eq. (25) agreement `<= 7.99e-15` at **both** $\chi$ and $\chi+\pi$ (across all 4 sectors and $M=1,2,3$). The earlier `T=8` perturbed rows (whose even $XX$ layer at step 5 failed to commute with step 1) are **withdrawn**. Values at $\chi=0$:
+
+| Model | Embedding | $M$ | $\mathcal{A}(0)$ | $\mathcal{A}(\pi)$ | $\mathcal{A}(0)+\mathcal{A}(\pi)$ | `dk(chi,chi+pi)` |
+| --- | --- | --- | --- | --- | --- | --- |
+| `pi_spt_fixed_obc` | `local_b2_staircase` | `1, 2, 3` | `-2.3793, +3.0086, -2.3793` | `+2.3793, -3.0086, +2.3793` | `+6.6e-14, +4.8e-14, -1.0e-13` | `<= 6.2e-15` |
+| `onsite_fixed_obc` | `local_b2_staircase` | `1, 2, 3` | `-2.3793, +3.0086, -2.3793` | `+2.3793, -3.0086, +2.3793` | `-3.9e-14, +1.0e-13, -4.6e-14` | `<= 8.0e-15` |
+| `pi_spt_pert_obc_local` | `local_b2_staircase` | `1, 2, 3` | `-2.3578, +2.9814, -2.3578` | `+2.3579, -2.9814, +2.3579` | `+1.55e-05, +2.50e-05, +1.55e-05` | `<= 4.0e-15` |
+| `pi_spt_pert_obc_2layer` | `global_2layer_ext` | `1, 2, 3` | `-2.3578, +2.9814, -2.3578` | `+2.3579, -2.9814, +2.3579` | `+1.63e-05, +2.73e-05, +1.63e-05` | `<= 4.9e-15` |
+| `pi_spt_pert_pbc_2layer` | `global_2layer_ext` | `1, 2, 3` | `-1.2549, +0.2899, -1.2549` | `+0.6761, -2.1553, +0.6761` | **`-5.79e-01, -1.87e+00, -5.79e-01`** | `<= 5.8e-15` |
+| `onsite_pert_obc` | `local_b2_staircase` | `1, 2, 3` | `-2.3596, +2.9780, -2.3596` | `+2.3560, -2.9888, +2.3560` | **`-3.56e-03, -1.08e-02, -3.56e-03`** | `<= 5.8e-15` |
+| `static_spt_fixed_obc` | `local_b2_staircase` | `1, 2, 3` | `<= 1.8e-15` | `<= 1.8e-15` | `<= 1.8e-15` | `<= 6.2e-15` |
+
+In the apples-to-apples global two-layer comparison, PBC breaks half-flux antisymmetry by `35,506x` ($M=1,3$) and `68,243x` ($M=2$) relative to OBC (`37,395x` and `74,482x` vs local $b=2$ OBC). Under the local $b=2$ staircase, `onsite_pert_obc` breaks half-flux antisymmetry by `230x` ($M=1,3$) and `430x` ($M=2$) relative to `pi_spt_pert_obc_local`.
+
+#### Clock-length scaling on fixed-size blocks ([`data/spt_clock_scaling.csv`](data/spt_clock_scaling.csv), $b=2$, $n=4,6,8,10$, $T=n/2+1\in\{3,4,5,6\}$, 4 seeds, 352 rows)
+
+Normalization: $\tilde{a}^{(M)}(\beta,\chi)=\mathcal{A}^{(M)}(\beta,\chi)/\bar{Z}_{\mathrm{tot}}^{(M)}(\beta)$ where $\bar{Z}_{\mathrm{tot}}^{(M)}(\beta)$ is the uniform 16-point $\chi$-average of $Z_{\mathrm{tot}}^{(M)}(\beta,\chi)$ using a single $\chi$-independent $E_{\mathrm{ref}}$. Direct full-matrix ED verified on all 40 `n<=6, seed=0` series across all 16 $\chi$ points (`max_err = 7.99e-15`). Medians across 4 seeds for $M=1$:
+
+| Scheme | $T$ ($n$) | `pi_spt_pert_obc_local` `|f1|` | `hf_norm` | `hf_norm/|f1|` | `onsite_pert_obc` `|f1|` | `hf_norm` | `hf_norm/|f1|` | Ratio (onsite/$\pi$-SPT) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `fixed_beta6` | `3 (4)` | `2.93e-01` | `3.19e-04` | `1.09e-03` | `3.03e-01` | `5.29e-04` | `1.74e-03` | `1.6x` |
+| `fixed_beta6` | `4 (6)` | `6.49e-02` | `4.69e-07` | `7.23e-06` | `6.72e-02` | `1.34e-04` | `2.00e-03` | `276x` |
+| `fixed_beta6` | `5 (8)` | `8.44e-03` | `2.20e-09` | `2.60e-07` | `7.89e-03` | `7.69e-06` | `9.75e-04` | `3,746x` |
+| `fixed_beta6` | `6 (10)` | `1.35e-03` | `2.41e-12` | `1.79e-09` | `9.44e-04` | `1.24e-07` | `1.31e-04` | `73,033x` |
+| `beta_0p5_T2` | `3 (4)` | `2.22e-01` | `1.32e-04` | `5.94e-04` | `2.30e-01` | `2.18e-04` | `9.51e-04` | `1.6x` |
+| `beta_0p5_T2` | `4 (6)` | `9.23e-02` | `1.47e-06` | `1.59e-05` | `9.56e-02` | `4.21e-04` | `4.40e-03` | `276x` |
+| `beta_0p5_T2` | `5 (8)` | `2.55e-02` | `7.91e-08` | `3.10e-06` | `2.38e-02` | `2.77e-04` | `1.16e-02` | `3,746x` |
+| `beta_0p5_T2` | `6 (10)` | `9.72e-03` | `1.41e-09` | `1.45e-07` | `6.83e-03` | `7.23e-05` | `1.06e-02` | `73,028x` |
+
+At fixed $\beta=6$, the odd harmonic $|\hat{\tilde{a}}_1|$ decays super-exponentially via the clock factor $2 I_T(\beta)/I_0(\beta)$ on top of many-body eigenphase averaging. Choosing $\beta=0.5 T^2$ removes the $I_T(\beta)/I_0(\beta)$ clock suppression (single-pair 80-dps certificate stays $O(1)$ across $T=3\text{--}8$ with even harmonics $|\hat{\tilde{a}}_0|,|\hat{\tilde{a}}_2|$ containing `0`), leaving only the $\sim 2^{-(n-2)/2}$ spin-sector averaging while the relative half-flux error `hf_norm/|f1|` drops by `4,100x` (`5.94e-4 -> 1.45e-7`) for the local $\pi$-SPT staircase versus growing `11x` (`9.51e-4 -> 1.06e-2`) for the perturbed onsite drive.
+
+#### Single-eigenstate order & edge operator algebra ([`data/spt_eigenstate_order.csv`](data/spt_eigenstate_order.csv), $n=6$)
+
+| Model | $\langle|S_{\mathrm{odd}}|\rangle$ | $\langle|X_0|\rangle$ | `ZL` sign | `XL` sign | `YL` sign | `X0` sign | $\langle|Z_2|\rangle$ |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `pi_spt_fixed` | `1.000` | `0.000` | `-1.000` | `-1.000` | `+1.000` | `+0.313` | `0.000` |
+| `pi_spt_pert_obc_local` | `0.750` | `0.003` | `-0.995` | `-0.994` | `+0.999` | `+0.313` | `0.000` |
+| `onsite_fixed` | **`0.000`** | **`1.000`** | `-1.000` | **`-0.313`** (`-cos 2J1`) | **`+0.313`** (`+cos 2J1`) | **`+1.000`** | `0.000` |
+| `onsite_pert_obc` | `0.000` | `1.000` | `-0.995` | `-0.290` | `+0.292` | `+1.000` | `0.000` |
+| `static_spt_fixed` | `1.000` | `0.000` | `+1.000` | `+1.000` | `+1.000` | `+0.313` | `0.000` |
+| `pi_spt_pert_pbc` | `0.780` | `0.051` | `-0.011` | `+0.392` | `-0.004` | `-0.124` | `0.000` |
+| `trivial_fixed` | `0.000` | `1.000` | `+0.878` | `+0.878` | `+0.770` | `+1.000` | `0.000` |
 
 ---
 
@@ -112,7 +177,7 @@ Log-linear fits for `pi_spt_pert_obc` across $n=4\text{--}10$ give $\xi_{\mathrm
 
 [`data/primary_sources_audit.json`](data/primary_sources_audit.json) (built by [`src/build_primary_audit.py`](src/build_primary_audit.py)) separates `checked_by_calculation` (6 entries with computed evidence) from `manual_reading_only` (5 entries), with **zero** hardcoded `verified`/`confirmed` booleans. All equation numbers are PDF-printed. No third-party PDFs, LaTeX sources, or problem checker files are redistributed.
 
-**Limitations / open aspects:** This work does not establish stability of the periodic FK clock Hamiltonian against generic *clock-breaking* static perturbations (e.g., arbitrary extensive terms outside the form of Eq. (17) of `2509.04410v4`), does not include a full interacting many-body 2D AFAI, and leaves finite-size studies beyond $n=10$ (and explicit hardware/spectroscopic protocols for measuring $J_c$ in cold-atom or superconducting ladders) open.
+**Limitations / open aspects:** This work does not establish stability against generic *clock-breaking* static perturbations outside `2509.04410v4` Eq. (17), does not treat an interacting many-body 2D AFAI, does not establish thermodynamic-limit Anderson localization or exact quantization of finite-sample flow/finite-time drift in Pillar 1, relies on a global two-layer parallel-round extension (rather than a fixed-block local staircase) for the $M\ge 2$ periodic comparison in Pillar 2, and leaves $n>10$ and spectroscopic protocols for $J_c$ open.
 
 ---
 
@@ -124,7 +189,7 @@ Run inside the repository root (requires `g++` with C++17 support and Python 3 w
 PYTHONDONTWRITEBYTECODE=1 bash verify.sh --run-tamper
 ```
 
-`verify.sh` recompiles `src/floquet_clock_sim.cpp` with `-O2 -std=c++17 -Wall -Wextra -Wpedantic -Werror`, confirms byte-identical deterministic rebuild of all 9 simulation output files in `data/`, and invokes `verify.py` (which refuses `python3 -O` with exit code `2`), checking `manifest.json` SHA-256 digests, all physical/mathematical/interval invariants, audit hygiene, redacted `trace/events.jsonl` (`pc-trace/1`), and `22/22` real tamper tests rejected against isolated temporary copies. Reference output is recorded in [`check_output.txt`](check_output.txt).
+`verify.sh` recompiles `src/floquet_clock_sim.cpp` with `-O2 -std=c++17 -Wall -Wextra -Wpedantic -Werror`, confirms byte-identical deterministic rebuild of all 10 simulation output files in `data/`, and invokes `verify.py` (which refuses `python3 -O` / `PYTHONOPTIMIZE=1` with exit code `2`), checking `manifest.json` SHA-256 digests, all physical/mathematical/interval invariants, unrounded AFAI flows, direct ED agreement at both $\chi$ and $\chi+\pi$, clock-length scaling, onsite distinguishing tests, audit hygiene, redacted `trace/events.jsonl` (`pc-trace/1`), and `26/26` real tamper tests rejected against isolated temporary copies. Reference output is recorded in [`check_output.txt`](check_output.txt).
 
 ## 5. License
 

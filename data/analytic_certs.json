@@ -54,6 +54,7 @@
         "max_diff_same_k": "3.1626594e-81"
       }
     },
+    "geometry_extension_note": "Five global 2D driving layers on a T=5 periodic FK clock (higher-dimensional extension of 2509.04410v4 Eqs. (7), (16), (17) & fn. 3, not a 1D geometrically local staircase).",
     "high_symmetry_half_traces": {
       "(0,0)": "cos(Delta)*cos(4*J)",
       "(0,pi)": "cos(Delta)",
@@ -170,7 +171,7 @@
         "step_principal_branch_safe": true
       }
     },
-    "name": "RLBL 5-step exact solvable point, edge winding, duality & 80-dps Magnus bound",
+    "name": "RLBL 5-step (global-layer geometry extension) exact solvable point, edge winding, duality & 80-dps Magnus bound",
     "solvable_point_J_pi_2_bulk_flat": true,
     "solvable_point_edge_bot_eigenvalue": "-exp(I*(Delta - kx))",
     "solvable_point_edge_bot_phase": "-I*(I*(Delta - kx) + I*pi)",
@@ -178,6 +179,228 @@
     "solvable_point_edge_top_phase": "-I*(-I*(Delta - kx) + I*pi)"
   },
   "theorem3": {
+    "clock_length_scaling_M1_80dps": {
+      "beta_0p5_T2": {
+        "T=3_M=1": {
+          "a_tilde_chi0": {
+            "hi": "0.632882326980926852172772105882623732638",
+            "lo": "0.632882326980926852172772105882623732638",
+            "mid_float": 0.6328823269809268,
+            "width": "4.95483e-80"
+          },
+          "antisym_sum_contains_0": true,
+          "harmonic_w0_contains_0": true,
+          "harmonic_w1_cos": {
+            "hi": "0.6325423669295447251421574476299112413215",
+            "lo": "0.6325423669295447251421574476299112413215",
+            "mid_float": 0.6325423669295447,
+            "width": "8.53918e-80"
+          },
+          "harmonic_w1_nonzero": true,
+          "harmonic_w2_contains_0": true
+        },
+        "T=4_M=1": {
+          "a_tilde_chi0": {
+            "hi": "0.6567566695470213571672985195141006032351",
+            "lo": "0.6567566695470213571672985195141006032351",
+            "mid_float": 0.6567566695470214,
+            "width": "5.16568e-80"
+          },
+          "antisym_sum_contains_0": true,
+          "harmonic_w0_contains_0": true,
+          "harmonic_w1_cos": {
+            "hi": "0.6565191452941079326533695898239454677513",
+            "lo": "0.6565191452941079326533695898239454677513",
+            "mid_float": 0.6565191452941079,
+            "width": "8.22291e-80"
+          },
+          "harmonic_w1_nonzero": true,
+          "harmonic_w2_contains_0": true
+        },
+        "T=5_M=1": {
+          "a_tilde_chi0": {
+            "hi": "0.6675011157427007308394309217157584236754",
+            "lo": "0.6675011157427007308394309217157584236754",
+            "mid_float": 0.6675011157427008,
+            "width": "7.27412e-80"
+          },
+          "antisym_sum_contains_0": true,
+          "harmonic_w0_contains_0": true,
+          "harmonic_w1_cos": {
+            "hi": "0.6673104018277738903682795815882049683079",
+            "lo": "0.6673104018277738903682795815882049683079",
+            "mid_float": 0.6673104018277739,
+            "width": "1.10693e-79"
+          },
+          "harmonic_w1_nonzero": true,
+          "harmonic_w2_contains_0": true
+        },
+        "T=6_M=1": {
+          "a_tilde_chi0": {
+            "hi": "0.6732522148088314865925569644571761638782",
+            "lo": "0.6732522148088314865925569644571761638782",
+            "mid_float": 0.6732522148088315,
+            "width": "8.6446e-80"
+          },
+          "antisym_sum_contains_0": true,
+          "harmonic_w0_contains_0": true,
+          "harmonic_w1_cos": {
+            "hi": "0.6730866037974315420238609169008723977406",
+            "lo": "0.6730866037974315420238609169008723977406",
+            "mid_float": 0.6730866037974316,
+            "width": "1.30723e-79"
+          },
+          "harmonic_w1_nonzero": true,
+          "harmonic_w2_contains_0": true
+        },
+        "T=7_M=1": {
+          "a_tilde_chi0": {
+            "hi": "0.6766888906794742627215986420852465211897",
+            "lo": "0.6766888906794742627215986420852465211897",
+            "mid_float": 0.6766888906794742,
+            "width": "1.00151e-79"
+          },
+          "antisym_sum_contains_0": true,
+          "harmonic_w0_contains_0": true,
+          "harmonic_w1_cos": {
+            "hi": "0.6765382758764641361240846651205595190761",
+            "lo": "0.6765382758764641361240846651205595190761",
+            "mid_float": 0.6765382758764641,
+            "width": "1.41265e-79"
+          },
+          "harmonic_w1_nonzero": true,
+          "harmonic_w2_contains_0": true
+        },
+        "T=8_M=1": {
+          "a_tilde_chi0": {
+            "hi": "0.6789065130478090213158306301523068659342",
+            "lo": "0.6789065130478090213158306301523068659342",
+            "mid_float": 0.678906513047809,
+            "width": "1.09639e-79"
+          },
+          "antisym_sum_contains_0": true,
+          "harmonic_w0_contains_0": true,
+          "harmonic_w1_cos": {
+            "hi": "0.6787655678669003921334918163069153142742",
+            "lo": "0.6787655678669003921334918163069153142742",
+            "mid_float": 0.6787655678669003,
+            "width": "1.48645e-79"
+          },
+          "harmonic_w1_nonzero": true,
+          "harmonic_w2_contains_0": true
+        }
+      },
+      "fixed_beta6": {
+        "T=3_M=1": {
+          "a_tilde_chi0": {
+            "hi": "0.8378904296850001752711143228119752644891",
+            "lo": "0.8378904296850001752711143228119752644891",
+            "mid_float": 0.8378904296850002,
+            "width": "6.32532e-80"
+          },
+          "antisym_sum_contains_0": true,
+          "harmonic_w0_contains_0": true,
+          "harmonic_w1_cos": {
+            "hi": "0.836184164331851268632960675851808555622",
+            "lo": "0.836184164331851268632960675851808555622",
+            "mid_float": 0.8361841643318513,
+            "width": "1.0753e-79"
+          },
+          "harmonic_w1_nonzero": true,
+          "harmonic_w2_contains_0": true
+        },
+        "T=4_M=1": {
+          "a_tilde_chi0": {
+            "hi": "0.4614210308413677702952103789999924142888",
+            "lo": "0.4614210308413677702952103789999924142888",
+            "mid_float": 0.46142103084136776,
+            "width": "3.68977e-80"
+          },
+          "antisym_sum_contains_0": true,
+          "harmonic_w0_contains_0": true,
+          "harmonic_w1_cos": {
+            "hi": "0.4613921745693365324370166199009529248172",
+            "lo": "0.4613921745693365324370166199009529248172",
+            "mid_float": 0.4613921745693365,
+            "width": "6.06176e-80"
+          },
+          "harmonic_w1_nonzero": true,
+          "harmonic_w2_contains_0": true
+        },
+        "T=5_M=1": {
+          "a_tilde_chi0": {
+            "hi": "0.220994850701251217685317313194094675064",
+            "lo": "0.220994850701251217685317313194094675064",
+            "mid_float": 0.22099485070125122,
+            "width": "4.26959e-80"
+          },
+          "antisym_sum_contains_0": true,
+          "harmonic_w0_contains_0": true,
+          "harmonic_w1_cos": {
+            "hi": "0.2209945982394025587169385159838713218689",
+            "lo": "0.2209945982394025587169385159838713218689",
+            "mid_float": 0.22099459823940257,
+            "width": "5.71914e-80"
+          },
+          "harmonic_w1_nonzero": true,
+          "harmonic_w2_contains_0": true
+        },
+        "T=6_M=1": {
+          "a_tilde_chi0": {
+            "hi": "0.09306784544871895834103741966096091391744",
+            "lo": "0.09306784544871895834103741966096091391744",
+            "mid_float": 0.09306784544871896,
+            "width": "3.88744e-80"
+          },
+          "antisym_sum_contains_0": true,
+          "harmonic_w0_contains_0": true,
+          "harmonic_w1_cos": {
+            "hi": "0.09306784417033226790878575992783405503566",
+            "lo": "0.09306784417033226790878575992783405503566",
+            "mid_float": 0.09306784417033227,
+            "width": "5.19203e-80"
+          },
+          "harmonic_w1_nonzero": true,
+          "harmonic_w2_contains_0": true
+        },
+        "T=7_M=1": {
+          "a_tilde_chi0": {
+            "hi": "0.03485890990280050189031604559177678729791",
+            "lo": "0.03485890990280050189031604559177678729791",
+            "mid_float": 0.0348589099028005,
+            "width": "4.07851e-80"
+          },
+          "antisym_sum_contains_0": true,
+          "harmonic_w0_contains_0": true,
+          "harmonic_w1_cos": {
+            "hi": "0.03485890989873802289936699612820321179762",
+            "lo": "0.03485890989873802289936699612820321179762",
+            "mid_float": 0.03485890989873802,
+            "width": "5.24474e-80"
+          },
+          "harmonic_w1_nonzero": true,
+          "harmonic_w2_contains_0": true
+        },
+        "T=8_M=1": {
+          "a_tilde_chi0": {
+            "hi": "0.01173038773995215685195721512993862317893",
+            "lo": "0.01173038773995215685195721512993862317893",
+            "mid_float": 0.011730387739952157,
+            "width": "4.17405e-80"
+          },
+          "antisym_sum_contains_0": true,
+          "harmonic_w0_contains_0": true,
+          "harmonic_w1_cos": {
+            "hi": "0.01173038773994354781026276896202656084122",
+            "lo": "0.01173038773994354781026276896202656084122",
+            "mid_float": 0.011730387739943548,
+            "width": "4.7687e-80"
+          },
+          "harmonic_w1_nonzero": true,
+          "harmonic_w2_contains_0": true
+        }
+      }
+    },
     "edge_operator_table_n4": {
       "XL": {
         "UF_fp_sign": -1,
@@ -290,6 +513,31 @@
     "n4_gates_commute_Ge_Go": true,
     "n4_staircase_identity_exact": true,
     "name": "1D Z_2 x Z_2 cluster pi-SPT staircase, edge algebra & many-handed half-flux theorem",
+    "onsite_comparator_n4": {
+      "S_odd_commutes_cluster_not_onsite": true,
+      "edge_conjugation_signs": {
+        "X0": "1",
+        "XL": "-cos(2*J1)",
+        "YL": "cos(2*J1)",
+        "ZL": "-1"
+      },
+      "fixed_point_max_sector_spec_diff_80dps": "8.2337198e-81",
+      "onsite_edge_triple_charges": {
+        "X0": {
+          "charge_Ge": 1,
+          "charge_Go": 1
+        },
+        "Y0": {
+          "charge_Ge": -1,
+          "charge_Go": 1
+        },
+        "Z0": {
+          "charge_Ge": -1,
+          "charge_Go": 1
+        }
+      }
+    },
+    "pbc_local_staircase_obstruction": "In the fixed-order drive U_int U_x U_cl on a periodic ring, X_j X_{j+1} anticommutes with K_{j-1}, K_j, K_{j+1}; enforcing [u_t, u_{t'}]=0 for |t-t'|>=2 forces all K_j into one step t0 and all X_j X_{j+1} into t0+1 (a global two-layer parallel-round extension, not a fixed-block local staircase).",
     "single_impurity_phase_ratio": "-exp(-2*I*dg0)",
     "single_impurity_pi_deviation_formula": "2 * |delta_g0| (O(delta_g0), independent of n)",
     "static_cluster_edge_signs": {

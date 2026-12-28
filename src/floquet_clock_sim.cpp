@@ -2,25 +2,28 @@
 // Zero-dependency ISO C++17 exact simulation engine for PC-2075:
 // "Signatures of intrinsically driven Floquet phases in periodic Feynman-Kitaev clock Hamiltonians"
 //
-// Pillar 1: 2D Anomalous Floquet-Anderson Insulator (RLBL 5-step model) embedded in
-//           the periodic FK clock ladder (T=5, commuting pair (H, J_c)):
+// Pillar 1: 2D Anomalous Floquet-Anderson Insulator (RLBL 5-step model) embedded as a
+//           geometry extension (five global 2D driving layers on a T=5 periodic FK clock):
 //   - Bulk Chern numbers (Fukui-Hatsugai-Suzuki) & 3D RLBL winding numbers (W_0, W_pi)
-//     reconstructed from the static clock-step unitary S = (I - H) - i J_c.
+//     reconstructed from the static clock-step unitary S = (I - H) + i J_c.
 //   - Static cylinder joint spectrum (E, J_c): branch separation vs chi=0 cancellation.
-//   - Disordered AFAI (Anderson disorder on step 5): bulk <r>, bulk IPR, and
-//     edge-resolved Laughlin flux-pump spectral flow Q_0, Q_pi vs C=0.
-//   - Pure static real-time evolution exp(-i H tau) of clock-locked edge vs bulk wavepackets.
+//   - Finite-sample disordered AFAI (Anderson disorder on step 5): bulk <r>, bulk IPR, and
+//     unrounded edge-weighted Laughlin flux-pump spectral flow Q0_top_w, Qpi_top_w vs C=0.
+//   - Finite-time pure static real-time evolution exp(-i H tau) of clock-locked edge vs bulk wavepackets.
 //
 // Pillar 2: 1D Interacting Z_2 x Z_2 Floquet pi-cluster SPT embedded in the
 //           many-handed (M >= 1) static periodic FK clock ladder (u_{T-1} = I):
-//   - Exact staircase embedding checks, [H, J_c] = 0 check, and Krylov spectrum check.
-//   - Multi-seed even-n (n = 4, 6, 8, 10) symmetry-resolved ED: delta_pi/d, delta_0/d
-//     for OBC pi-SPT (clean & perturbed with dg_j X_j + lam_j X_j X_{j+1}),
-//     PBC pi-SPT, static (1,0) cluster SPT, trivial paramagnet, and single-impurity control.
-//   - Full unreduced many-handed static clock Hamiltonian H^(M)(chi) ED (M = 1, 2, 3):
-//     exact half-flux antisymmetry A^(M)(beta, chi+pi) = -A^(M)(beta, chi),
-//     ground-state parity switches, and cross-sector static SFF K_cross^(M)(t).
-//   - Single-eigenstate string order and boundary edge-operator correlations.
+//   - Exact local fixed-block (b=2 qubits/block, T=n/2+1) open staircases satisfying
+//     [u_t, u_{t'}]=0 for |t-t'|>=2 (both clean and perturbed interacting drives),
+//     contrasted with a clearly labeled global two-layer parallel-round extension (T=4)
+//     for apples-to-apples OBC vs PBC comparison (the earlier T=8 embedding with a global
+//     XX layer at step 5 failed non-adjacent commutation and is withdrawn).
+//   - Symmetric onsite drive comparator (exact fixed-point charge-sector isospectrality,
+//     distinguished by edge-operator algebra, string order, and perturbation stability).
+//   - Multi-seed even-n (n = 4, 6, 8, 10) symmetry-resolved ED and clock-length scaling
+//     with stated normalization and nonzero odd harmonic (fixed beta vs beta = 0.5 T^2).
+//   - Direct full-matrix ED of H^(M)(chi) and H^(M)(chi+pi) for EVERY retained embedding
+//     in spt_manyhand_clock.csv (M = 1, 2, 3), cross-checked against Eq. (25).
 //
 // Usage: ./floquet_clock_sim <output_dir>
 
@@ -992,21 +995,25 @@ struct ClusterParams {
     std::vector<double> lam; // X_j X_{j+1}
     bool pbc = false;
     bool imp_only = false;
+    bool onsite_only = false;    // replace interior K_j with interior X_j rotations
+    bool local_b2_order = false; // apply exact local fixed-block (b=2) OBC staircase gate order
 };
 
 // Apply exp(-i g_j X_j) in X basis (diagonal), K_j = Z_{j-1} X_j Z_{j+1} (flips j-1, j+1 with sign from j),
-// and exp(-i lam_j X_j X_{j+1}) (diagonal in X basis).
+// or interior X_j (if onsite_only), and exp(-i lam_j X_j X_{j+1}) (diagonal in X basis).
 // Use signed int64_t everywhere to prevent unsigned underflow!
 std::vector<cd> apply_cluster_U(const ClusterParams& p, const std::vector<cd>& vec) {
     int n = p.n;
     int64_t dim = 1LL << n;
     std::vector<cd> v = vec, tmp(dim);
-    // 1. U_cl
-    if (!p.imp_only) {
-        int j0 = p.pbc ? 0 : 1;
-        int j1 = p.pbc ? n : n - 1;
-        for (int j = j0; j < j1; ++j) {
-            double c = std::cos(p.J[j]), s = std::sin(p.J[j]);
+    auto apply_K_or_X = [&](int j, double theta) {
+        if (p.onsite_only) {
+            for (int64_t st = 0; st < dim; ++st) {
+                double sgn = (st & (1LL << j)) ? -1.0 : 1.0;
+                v[st] *= std::exp(-I_UNIT * theta * sgn);
+            }
+        } else {
+            double c = std::cos(theta), s = std::sin(theta);
             int64_t mask_j = 1LL << j;
             int64_t flip = (1LL << ((j + n - 1) % n)) | (1LL << ((j + 1) % n));
             for (int64_t st = 0; st < dim; ++st) {
@@ -1015,35 +1022,64 @@ std::vector<cd> apply_cluster_U(const ClusterParams& p, const std::vector<cd>& v
             }
             v.swap(tmp);
         }
-    }
-    // 2. U_x
-    for (int64_t st = 0; st < dim; ++st) {
-        double ph = 0.0;
-        for (int j = 0; j < n; ++j) {
+    };
+    auto apply_X = [&](int j, double theta) {
+        for (int64_t st = 0; st < dim; ++st) {
             double sgn = (st & (1LL << j)) ? -1.0 : 1.0;
-            ph += p.g[j] * sgn;
+            v[st] *= std::exp(-I_UNIT * theta * sgn);
         }
-        v[st] *= std::exp(-I_UNIT * ph);
+    };
+    auto apply_XX = [&](int j, double theta) {
+        if (std::abs(theta) == 0.0) return;
+        int j2 = (j + 1) % n;
+        for (int64_t st = 0; st < dim; ++st) {
+            double s1 = (st & (1LL << j)) ? -1.0 : 1.0;
+            double s2 = (st & (1LL << j2)) ? -1.0 : 1.0;
+            v[st] *= std::exp(-I_UNIT * theta * s1 * s2);
+        }
+    };
+
+    if (p.local_b2_order) {
+        if (p.pbc || (n % 2 != 0) || n < 4) {
+            throw std::runtime_error("local_b2_order requires OBC even n >= 4");
+        }
+        int L = n / 2;
+        for (int t = 0; t < L - 2; ++t) {
+            if (!p.imp_only) {
+                apply_K_or_X(2 * t + 1, p.J[2 * t + 1]);
+                apply_K_or_X(2 * t + 2, p.J[2 * t + 2]);
+            }
+            apply_X(2 * t, p.g[2 * t]);
+            apply_X(2 * t + 1, p.g[2 * t + 1]);
+            apply_XX(2 * t, p.lam[2 * t]);
+            apply_XX(2 * t + 1, p.lam[2 * t + 1]);
+        }
+        if (!p.imp_only) {
+            apply_K_or_X(n - 3, p.J[n - 3]);
+            apply_K_or_X(n - 2, p.J[n - 2]);
+        }
+        for (int j = n - 4; j < n; ++j) apply_X(j, p.g[j]);
+        for (int j = n - 4; j <= n - 2; ++j) apply_XX(j, p.lam[j]);
+        return v;
     }
-    // 3. U_int (X_j X_{j+1})
+
+    // Standard global-layer order: U_F = U_int * U_x * U_cl (or U_onsite)
+    if (!p.imp_only) {
+        int j0 = p.pbc ? 0 : 1;
+        int j1 = p.pbc ? n : n - 1;
+        for (int j = j0; j < j1; ++j) apply_K_or_X(j, p.J[j]);
+    }
+    for (int j = 0; j < n; ++j) apply_X(j, p.g[j]);
     bool any_lam = false;
     for (double lv : p.lam) if (std::abs(lv) > 0.0) any_lam = true;
     if (any_lam) {
         int j1 = p.pbc ? n : n - 1;
-        for (int64_t st = 0; st < dim; ++st) {
-            double ph = 0.0;
-            for (int j = 0; j < j1; ++j) {
-                double s1 = (st & (1LL << j)) ? -1.0 : 1.0;
-                double s2 = (st & (1LL << ((j + 1) % n))) ? -1.0 : 1.0;
-                ph += p.lam[j] * s1 * s2;
-            }
-            v[st] *= std::exp(-I_UNIT * ph);
-        }
+        for (int j = 0; j < j1; ++j) apply_XX(j, p.lam[j]);
     }
     return v;
 }
 
-// Build full cluster U_F (only for small n <= 6) and staircase gate sequence with u_{T-1} = I!
+// Build full cluster U_F (only for small n <= 8)
 Mat build_full_cluster_U(const ClusterParams& p) {
     int64_t dim = 1LL << p.n;
     Mat U(static_cast<int>(dim));
@@ -1057,13 +1093,27 @@ Mat build_full_cluster_U(const ClusterParams& p) {
     return U;
 }
 
-// Exact coarse-grained 2-super-site staircase embedding (2509.04410v4 fn. 3) with u_{T-1} = I
-// and [u_t, u_{t'}] = 0 for |t - t'| >= 2 so ALL many-hand sectors M = 1..T-1 obey Eq. (25) exactly!
-// For n=4 (lam=0): T=4, u_0 = g0,K1; u_1 = g1,g2,g3,K2; u_2 = I; u_3 = I.
-// For n=6 (lam=0): T=4, u_0 = g0,g1,K1,K2; u_1 = g2,g3,g4,g5,K3,K4; u_2 = I; u_3 = I.
-// For lam != 0 (M=1 sector): use full local gate sequence with u_{T-1} = I (T = n + 2).
-std::vector<Mat> build_cluster_staircase_gates(const ClusterParams& p) {
+double max_nonadj_comm_norm(const std::vector<Mat>& u) {
+    int T = static_cast<int>(u.size());
+    double mx = 0.0;
+    // Check all pairs in {0..T-2} with |t2 - t1| >= 2 (u_{T-1} = I commutes with everything)
+    for (int t1 = 0; t1 < T - 1; ++t1) {
+        for (int t2 = t1 + 2; t2 < T - 1; ++t2) {
+            mx = std::max(mx, frob_norm(comm(u[t1], u[t2])));
+        }
+    }
+    return mx;
+}
+
+// Exact local fixed-block (b=2 qubits/block, 4-qubit neighboring-block gates) OBC staircase
+// for ANY even n = 2L >= 4, with T = L + 1, u_{L-1} = u_L = I, and strictly disjoint supports
+// (hence [u_t, u_{t'}] = 0 identically) for all |t - t'| >= 2!
+// Supports cluster K_j, onsite X_j (onsite_only), dg_j X_j, and lam_j X_j X_{j+1}.
+std::vector<Mat> build_local_b2_obc_staircase(const ClusterParams& p) {
     int n = p.n;
+    if (p.pbc || (n % 2 != 0) || n < 4) {
+        throw std::runtime_error("build_local_b2_obc_staircase requires OBC even n >= 4");
+    }
     int64_t dim = 1LL << n;
     auto mk_x = [&](int j, double theta) {
         Mat M(static_cast<int>(dim));
@@ -1073,7 +1123,8 @@ std::vector<Mat> build_cluster_staircase_gates(const ClusterParams& p) {
         }
         return M;
     };
-    auto mk_K = [&](int j, double theta) {
+    auto mk_K_or_X = [&](int j, double theta) {
+        if (p.onsite_only) return mk_x(j, theta);
         Mat M(static_cast<int>(dim));
         double c = std::cos(theta), s = std::sin(theta);
         int64_t mask_j = 1LL << j;
@@ -1085,49 +1136,57 @@ std::vector<Mat> build_cluster_staircase_gates(const ClusterParams& p) {
         }
         return M;
     };
-    bool any_lam = false;
-    for (double lv : p.lam) if (std::abs(lv) > 0.0) any_lam = true;
-    std::vector<Mat> u;
-    if (!any_lam && (n == 4 || n == 6)) {
-        int mid = n / 2; // n=4 -> mid=2 (K1 on u0, K2 on u1); n=6 -> mid=3 (K1,K2 on u0; K3,K4 on u1)
-        Mat u0 = Mat::eye(static_cast<int>(dim));
-        for (int j = 1; j < mid; ++j) u0 = matmul(mk_K(j, p.J[j]), u0);
-        for (int j = 0; j < mid - 1; ++j) u0 = matmul(mk_x(j, p.g[j]), u0);
-        Mat u1 = Mat::eye(static_cast<int>(dim));
-        for (int j = mid; j <= n - 2; ++j) u1 = matmul(mk_K(j, p.J[j]), u1);
-        for (int j = mid - 1; j < n; ++j) u1 = matmul(mk_x(j, p.g[j]), u1);
-        u.push_back(u0);
-        u.push_back(u1);
-        u.push_back(Mat::eye(static_cast<int>(dim))); // u_2 = I
-        u.push_back(Mat::eye(static_cast<int>(dim))); // u_3 = I
-        return u;
-    }
-    u.push_back(Mat::eye(static_cast<int>(dim))); // u_0 = I
-    for (int j = 1; j <= n - 3; ++j) {
-        Mat uj = matmul(mk_x(j - 1, p.g[j - 1]), mk_K(j, p.J[j]));
-        u.push_back(uj);
-    }
-    Mat un2 = mk_K(n - 2, p.J[n - 2]);
-    un2 = matmul(mk_x(n - 3, p.g[n - 3]), un2);
-    un2 = matmul(mk_x(n - 2, p.g[n - 2]), un2);
-    un2 = matmul(mk_x(n - 1, p.g[n - 1]), un2);
-    u.push_back(un2);
-    if (any_lam) {
-        for (int parity = 0; parity < 2; ++parity) {
-            Mat Ml = Mat::eye(static_cast<int>(dim));
-            for (int64_t st = 0; st < dim; ++st) {
-                double ph = 0.0;
-                for (int j = parity; j < n - 1; j += 2) {
-                    double s1 = (st & (1LL << j)) ? -1.0 : 1.0;
-                    double s2 = (st & (1LL << (j + 1))) ? -1.0 : 1.0;
-                    ph += p.lam[j] * s1 * s2;
-                }
-                Ml(static_cast<int>(st), static_cast<int>(st)) = std::exp(-I_UNIT * ph);
-            }
-            u.push_back(Ml);
+    auto mk_XX = [&](int j, double theta) {
+        Mat M(static_cast<int>(dim));
+        for (int64_t st = 0; st < dim; ++st) {
+            double s1 = (st & (1LL << j)) ? -1.0 : 1.0;
+            double s2 = (st & (1LL << (j + 1))) ? -1.0 : 1.0;
+            M(static_cast<int>(st), static_cast<int>(st)) = std::exp(-I_UNIT * theta * s1 * s2);
         }
+        return M;
+    };
+    int L = n / 2;
+    std::vector<Mat> u;
+    for (int t = 0; t < L - 2; ++t) {
+        Mat ut = Mat::eye(static_cast<int>(dim));
+        if (!p.imp_only) {
+            ut = matmul(mk_K_or_X(2 * t + 1, p.J[2 * t + 1]), ut);
+            ut = matmul(mk_K_or_X(2 * t + 2, p.J[2 * t + 2]), ut);
+        }
+        ut = matmul(mk_x(2 * t, p.g[2 * t]), ut);
+        ut = matmul(mk_x(2 * t + 1, p.g[2 * t + 1]), ut);
+        if (std::abs(p.lam[2 * t]) > 0.0) ut = matmul(mk_XX(2 * t, p.lam[2 * t]), ut);
+        if (std::abs(p.lam[2 * t + 1]) > 0.0) ut = matmul(mk_XX(2 * t + 1, p.lam[2 * t + 1]), ut);
+        u.push_back(std::move(ut));
     }
-    u.push_back(Mat::eye(static_cast<int>(dim))); // u_{T-1} = I strictly!
+    Mat ulast = Mat::eye(static_cast<int>(dim));
+    if (!p.imp_only) {
+        ulast = matmul(mk_K_or_X(n - 3, p.J[n - 3]), ulast);
+        ulast = matmul(mk_K_or_X(n - 2, p.J[n - 2]), ulast);
+    }
+    for (int j = n - 4; j < n; ++j) ulast = matmul(mk_x(j, p.g[j]), ulast);
+    for (int j = n - 4; j <= n - 2; ++j) {
+        if (std::abs(p.lam[j]) > 0.0) ulast = matmul(mk_XX(j, p.lam[j]), ulast);
+    }
+    u.push_back(std::move(ulast));
+    u.push_back(Mat::eye(static_cast<int>(dim))); // u_{L-1} = I
+    u.push_back(Mat::eye(static_cast<int>(dim))); // u_L = I  (T = L + 1)
+    return u;
+}
+
+// Explicitly NON-LOCAL global two-layer parallel-round extension (T=4: u_0 = U_cl, u_1 = U_int U_x,
+// u_2 = u_3 = I) for exact apples-to-apples OBC vs PBC many-handed comparison!
+// Satisfies u_{T-1}=I and [u_t, u_{t'}]=0 for |t-t'|>=2 trivially (only t=0,1 are non-identity).
+std::vector<Mat> build_global_2layer_embedding(const ClusterParams& p) {
+    int n = p.n;
+    int64_t dim = 1LL << n;
+    ClusterParams p0 = p; p0.g.assign(n, 0.0); p0.lam.assign(n, 0.0); p0.local_b2_order = false;
+    ClusterParams p1 = p; p1.imp_only = true; p1.local_b2_order = false;
+    std::vector<Mat> u;
+    u.push_back(build_full_cluster_U(p0));
+    u.push_back(build_full_cluster_U(p1));
+    u.push_back(Mat::eye(static_cast<int>(dim)));
+    u.push_back(Mat::eye(static_cast<int>(dim)));
     return u;
 }
 
@@ -1498,14 +1557,18 @@ int main(int argc, char** argv) {
     }
 
     // ---------------------------------------------------------
-    // 3. PILLAR 1C: Disordered AFAI (bulk <r>, IPR, Laughlin flux-pump spectral flow)
+    // 3. PILLAR 1C: Finite-sample disordered AFAI (bulk <r>, IPR, unrounded weighted flux flow)
     // ---------------------------------------------------------
-    std::cout << "[3/7] Disordered AFAI flux-pump spectral flow...\n";
-    int afai_flow_anom_0 = 0, afai_flow_anom_pi = 0, afai_flow_triv_pi = 0;
+    std::cout << "[3/9] Disordered AFAI finite-sample weighted spectral flow...\n";
+    double afai_Q0_top_w_Vd04_seed1 = 0.0, afai_Qpi_top_w_Vd04_seed1 = 0.0;
+    double afai_Q0_top_w_Vd08_seed3 = 0.0, afai_Q0_top_w_Vd08_seed4 = 0.0;
+    double afai_triv_Qpi_top_w_Vd04_seed1 = 0.0;
     {
         std::ofstream f(outdir / "rlbl_afai_disorder.csv");
         f << std::setprecision(12);
-        f << "phase,Lx,Ly,J_over_pi,Delta,Vd,seed,mean_r_bulk,mean_ipr_bulk,Q0_top,Qpi_top,Q0_bot,Qpi_bot,max_unit_err\n";
+        f << "phase,Lx,Ly,J_over_pi,Delta,Vd,seed,mean_r_bulk,mean_ipr_bulk,"
+          << "Q0_top_w,Qpi_top_w,Q0_bot_w,Qpi_bot_w,Q0_tot_w,Qpi_tot_w,"
+          << "Q0_top_round,Qpi_top_round,Q0_bot_round,Qpi_bot_round,min_track_ov,max_unit_err\n";
         std::vector<std::tuple<std::string, int, int, double, double, double, int>> runs = {
             {"trivial",   6, 6, 0.15, 0.55, 0.0, 0},
             {"trivial",   6, 6, 0.15, 0.55, 0.4, 1},
@@ -1523,7 +1586,6 @@ int main(int argc, char** argv) {
             std::vector<double> eps_dis(N);
             for (int i = 0; i < N; ++i) eps_dis[i] = udist(rng);
 
-            // Bulk <r> and bulk IPR at Phi_x = 0 (restrict to eigenstates with bulk weight > 0.7)
             Mat U0 = rlbl_realspace_cyl(Lx, Ly, jp * PI, del, Vd, 0.0, eps_dis);
             auto eu0 = eig_unitary(U0, true);
             std::vector<double> bulk_ph;
@@ -1550,11 +1612,10 @@ int main(int argc, char** argv) {
             double mr = mean_r_ratio(bulk_ph);
             double mipr = (n_bulk > 0) ? (ipr_sum / n_bulk) : 0.0;
 
-            // Exact Laughlin spectral flow under flux insertion Phi_x: 0 -> 2*pi
-            // Track signed crossings of quasienergy across 0 and pi, separated continuously by top/bottom weight!
             int nphi = 64;
             double dphi = 2.0 * PI / nphi;
             double Q0_top_d = 0.0, Qpi_top_d = 0.0, Q0_bot_d = 0.0, Qpi_bot_d = 0.0;
+            double min_ov = 1.0;
             double max_uerr = eu0.max_unit_err;
             auto prev = eu0;
             for (int ip = 1; ip <= nphi; ++ip) {
@@ -1575,6 +1636,7 @@ int main(int argc, char** argv) {
                         for (int r = 0; r < N; ++r) ov += std::conj(prev.evecs(r, a)) * curr.evecs(r, b);
                         if (std::abs(ov) > best_ov) { best_ov = std::abs(ov); best_b = b; }
                     }
+                    min_ov = std::min(min_ov, best_ov);
                     double p0 = prev.phases[a], dp = wrap_angle(curr.phases[best_b] - p0);
                     double p1 = p0 + dp;
                     int s0 = (p0 < 0.0 && p1 >= 0.0) ? 1 : ((p0 >= 0.0 && p1 < 0.0) ? -1 : 0);
@@ -1585,27 +1647,34 @@ int main(int argc, char** argv) {
                 }
                 prev = curr;
             }
-            int Q0_top = static_cast<int>(std::llround(Q0_top_d));
-            int Qpi_top = static_cast<int>(std::llround(Qpi_top_d));
-            int Q0_bot = static_cast<int>(std::llround(Q0_bot_d));
-            int Qpi_bot = static_cast<int>(std::llround(Qpi_bot_d));
+            int Q0_top_r = static_cast<int>(std::llround(Q0_top_d));
+            int Qpi_top_r = static_cast<int>(std::llround(Qpi_top_d));
+            int Q0_bot_r = static_cast<int>(std::llround(Q0_bot_d));
+            int Qpi_bot_r = static_cast<int>(std::llround(Qpi_bot_d));
             if (name == "anomalous" && Vd == 0.4 && seed == 1) {
-                afai_flow_anom_0 = Q0_top; afai_flow_anom_pi = Qpi_top;
+                afai_Q0_top_w_Vd04_seed1 = Q0_top_d; afai_Qpi_top_w_Vd04_seed1 = Qpi_top_d;
             }
+            if (name == "anomalous" && Vd == 0.8 && seed == 3) afai_Q0_top_w_Vd08_seed3 = Q0_top_d;
+            if (name == "anomalous" && Vd == 0.8 && seed == 4) afai_Q0_top_w_Vd08_seed4 = Q0_top_d;
             if (name == "trivial" && Vd == 0.4 && seed == 1) {
-                afai_flow_triv_pi = Qpi_top;
+                afai_triv_Qpi_top_w_Vd04_seed1 = Qpi_top_d;
             }
             f << name << "," << Lx << "," << Ly << "," << jp << "," << del << "," << Vd << ","
               << seed << "," << mr << "," << mipr << ","
-              << Q0_top << "," << Qpi_top << "," << Q0_bot << "," << Qpi_bot << "," << max_uerr << "\n";
+              << Q0_top_d << "," << Qpi_top_d << "," << Q0_bot_d << "," << Qpi_bot_d << ","
+              << (Q0_top_d + Q0_bot_d) << "," << (Qpi_top_d + Qpi_bot_d) << ","
+              << Q0_top_r << "," << Qpi_top_r << "," << Q0_bot_r << "," << Qpi_bot_r << ","
+              << min_ov << "," << max_uerr << "\n";
         }
     }
 
     // ---------------------------------------------------------
-    // 4. PILLAR 1D: Pure static real-time evolution exp(-i H tau) wavepacket drift
+    // 4. PILLAR 1D: Finite-time pure static real-time evolution exp(-i H tau) wavepacket drift
     // ---------------------------------------------------------
-    std::cout << "[4/7] Pure static real-time exp(-i H tau) clock-locked edge transport...\n";
+    std::cout << "[4/9] Finite-time pure static real-time exp(-i H tau) edge vs bulk drift...\n";
     double tr_anom_pos = 0.0, tr_anom_neg = 0.0, tr_anom_bulk = 0.0, tr_triv_pos = 0.0;
+    double tr_anom_pos_min = 0.0, tr_anom_pos_max = 0.0;
+    double tr_anom_neg_min = 0.0, tr_anom_neg_max = 0.0;
     {
         std::ofstream f(outdir / "rlbl_clock_transport.csv");
         f << std::setprecision(12);
@@ -1688,6 +1757,7 @@ int main(int argc, char** argv) {
             // Note: v_clock = (1/T) <J_c> where J_c = (1/(2i))(S - S^dag), so w_unw = int <J_c>/T dtau!
             // And for spin x, accumulate wrapped arg delta of circular mean (valid for smooth wavepacket; exact when narrow).
             cd prev_zx = mean_x(psi);
+            double r_min = 1e9, r_max = -1e9;
             for (int st = 0; st <= nsteps; ++st) {
                 double tau = st * dt_sim;
                 double top_p = 0.0, nrm2 = 0.0;
@@ -1723,15 +1793,17 @@ int main(int argc, char** argv) {
                 }
                 if (st % 20 == 0) {
                     double ratio = (std::abs(dw_sum) > 1e-6) ? (dx_sum / dw_sum) : 0.0;
+                    if (st > 0) { r_min = std::min(r_min, ratio); r_max = std::max(r_max, ratio); }
                     f << cname << "," << jp << "," << del << "," << k0 << "," << tau << ","
                       << dx_sum << "," << dw_sum << "," << ratio << "," << top_p << "," << nerr << "\n";
                     if (st == nsteps) {
-                        if (cname == "anom_top_fwd") tr_anom_pos = ratio;
-                        if (cname == "anom_top_bwd") tr_anom_neg = ratio;
+                        if (cname == "anom_top_fwd") { tr_anom_pos = ratio; tr_anom_pos_min = r_min; tr_anom_pos_max = r_max; }
+                        if (cname == "anom_top_bwd") { tr_anom_neg = ratio; tr_anom_neg_min = r_min; tr_anom_neg_max = r_max; }
                         if (cname == "anom_bulk_fwd") tr_anom_bulk = ratio;
                         if (cname == "triv_top_fwd") tr_triv_pos = ratio;
                         std::cout << "    transport " << cname << ": dx=" << dx_sum
-                                  << ", dw=" << dw_sum << ", dx/dw=" << ratio
+                                  << ", dw=" << dw_sum << ", dx/dw(tau=8)=" << ratio
+                                  << " [range " << r_min << ".." << r_max << "]"
                                   << ", top_p=" << top_p << ", norm_err=" << nerr << "\n";
                     }
                 }
@@ -1753,27 +1825,52 @@ int main(int argc, char** argv) {
     }
 
     // ---------------------------------------------------------
-    // 5. PILLAR 2A: Exact staircase embedding, [H, J_c]=0, Krylov match
+    // 5. PILLAR 2A: Exact local fixed-block (b=2) staircases, global 2-layer extension,
+    //               non-adjacent commutators, [H, J_c]=0, and Krylov check at BOTH chi & chi+pi
     // ---------------------------------------------------------
-    std::cout << "[5/7] Z2xZ2 cluster pi-SPT staircase embedding & many-hand Krylov check...\n";
-    double max_stair_err = 0.0, max_mh_comm_err = 0.0, max_krylov_err = 0.0;
+    std::cout << "[5/9] Local b=2 staircases, 2-layer extension & Krylov check (chi & chi+pi)...\n";
+    double max_stair_err = 0.0, max_nonadj_comm = 0.0, max_mh_comm_err = 0.0, max_krylov_err = 0.0;
     {
         std::ofstream f(outdir / "spt_staircase_checks.csv");
         f << std::setprecision(12);
-        f << "case,n,T,M,chi,staircase_err,last_gate_err,comm_HJc_err,krylov_eval_err,sector_dim\n";
+        f << "case,embedding_type,n,T,M,chi,staircase_err,last_gate_err,max_nonadj_comm_err,comm_HJc_err,krylov_eval_err_chi,krylov_eval_err_chi_pi,sector_dim\n";
         std::mt19937_64 rng(2075101ULL);
         std::uniform_real_distribution<double> uJ(0.5, 1.3), ug(-0.08, 0.08), ul(-0.06, 0.06);
-        for (auto [cname, n, lam_on] : std::vector<std::tuple<std::string, int, bool>>{
-            {"n4_fixed", 4, false}, {"n4_int", 4, true}, {"n6_fixed", 6, false}, {"n6_int", 6, true}
-        }) {
+        struct CheckCfg {
+            std::string name;
+            std::string emb;
+            int n;
+            bool lam_on;
+            bool pbc;
+            bool onsite;
+            int maxM;
+        };
+        std::vector<CheckCfg> ccfgs = {
+            {"n4_fixed_local_b2",     "local_b2_staircase", 4, false, false, false, 2},
+            {"n4_pert_local_b2",      "local_b2_staircase", 4, true,  false, false, 2},
+            {"n6_fixed_local_b2",     "local_b2_staircase", 6, false, false, false, 3},
+            {"n6_pert_local_b2",      "local_b2_staircase", 6, true,  false, false, 3},
+            {"n8_fixed_local_b2",     "local_b2_staircase", 8, false, false, false, 1},
+            {"n8_pert_local_b2",      "local_b2_staircase", 8, true,  false, false, 1},
+            {"n6_pert_obc_2layer",    "global_2layer_ext",  6, true,  false, false, 3},
+            {"n6_pert_pbc_2layer",    "global_2layer_ext",  6, true,  true,  false, 3},
+            {"n6_onsite_fixed_b2",    "local_b2_staircase", 6, false, false, true,  3},
+            {"n6_onsite_pert_b2",     "local_b2_staircase", 6, true,  false, true,  3},
+        };
+        for (const auto& cc : ccfgs) {
+            int n = cc.n;
             ClusterParams p;
             p.n = n; p.g.resize(n); p.J.resize(n); p.lam.assign(n, 0.0);
+            p.pbc = cc.pbc; p.onsite_only = cc.onsite;
+            p.local_b2_order = (cc.emb == "local_b2_staircase");
             for (int j = 0; j < n; ++j) {
                 p.J[j] = uJ(rng);
-                p.g[j] = PI / 2.0 + (lam_on ? ug(rng) : 0.0);
-                p.lam[j] = lam_on ? ul(rng) : 0.0;
+                p.g[j] = PI / 2.0 + (cc.lam_on ? ug(rng) : 0.0);
+                p.lam[j] = cc.lam_on ? ul(rng) : 0.0;
             }
-            auto us = build_cluster_staircase_gates(p);
+            auto us = (cc.emb == "local_b2_staircase")
+                      ? build_local_b2_obc_staircase(p)
+                      : build_global_2layer_embedding(p);
             int T = static_cast<int>(us.size());
             int dim = 1 << n;
             Mat prod = Mat::eye(dim);
@@ -1781,19 +1878,19 @@ int main(int argc, char** argv) {
             Mat Uref = build_full_cluster_U(p);
             double serr = frob_norm(mat_sub(prod, Uref));
             double lgerr = frob_norm(mat_sub(us[T - 1], Mat::eye(dim)));
-            max_stair_err = std::max(max_stair_err, serr);
-            max_stair_err = std::max(max_stair_err, lgerr);
+            double naerr = max_nonadj_comm_norm(us);
+            max_stair_err = std::max(max_stair_err, std::max(serr, lgerr));
+            max_nonadj_comm = std::max(max_nonadj_comm, naerr);
 
             auto sec = build_cluster_sector(p, 1, 1);
             auto eu_s = eig_unitary(sec.U, false);
-            int maxM = (!lam_on) ? 3 : 1; // M >= 2 requires [u_t, u_{t'}]=0 for |t-t'|>=2 (exact in T=4 super-site staircase)
-            for (int M = 1; M <= maxM; ++M) {
+            for (int M = 1; M <= cc.maxM; ++M) {
                 double chi = 0.37;
                 auto cb = make_clock_basis(T, M);
-                if (static_cast<int>(cb.combs.size()) * sec.U.n > 360) continue;
-                Mat Hm = build_manyhand_H_sector(us, sec.states, cb, chi);
-                // Check [H, J_c] == 0 using same hopping structure with i factor
                 int ds = sec.U.n, nc = static_cast<int>(cb.combs.size());
+                if (nc * ds > 360) continue;
+                Mat Hm = build_manyhand_H_sector(us, sec.states, cb, chi);
+                Mat Hmp = build_manyhand_H_sector(us, sec.states, cb, chi + PI);
                 Mat Jc(nc * ds);
                 std::vector<Mat> u_sec(T, Mat(ds));
                 for (int t = 0; t < T; ++t)
@@ -1820,21 +1917,27 @@ int main(int argc, char** argv) {
                 }
                 double cerr = frob_norm(comm(Hm, Jc));
                 auto eh = eigh_herm(Hm);
+                auto ehp = eigh_herm(Hmp);
                 auto ek = krylov_manyhand_evals(T, M, eu_s.phases, chi);
-                double kerr = 0.0;
-                for (size_t i = 0; i < ek.size(); ++i) kerr = std::max(kerr, std::abs(eh.evals[i] - ek[i]));
+                auto ekp = krylov_manyhand_evals(T, M, eu_s.phases, chi + PI);
+                double kerr = 0.0, kerr_pi = 0.0;
+                for (size_t i = 0; i < ek.size(); ++i) {
+                    kerr = std::max(kerr, std::abs(eh.evals[i] - ek[i]));
+                    kerr_pi = std::max(kerr_pi, std::abs(ehp.evals[i] - ekp[i]));
+                }
                 max_mh_comm_err = std::max(max_mh_comm_err, cerr);
-                max_krylov_err = std::max(max_krylov_err, kerr);
-                f << cname << "," << n << "," << T << "," << M << "," << chi << ","
-                  << serr << "," << lgerr << "," << cerr << "," << kerr << "," << (nc * ds) << "\n";
+                max_krylov_err = std::max(max_krylov_err, std::max(kerr, kerr_pi));
+                f << cc.name << "," << cc.emb << "," << n << "," << T << "," << M << "," << chi << ","
+                  << serr << "," << lgerr << "," << naerr << "," << cerr << ","
+                  << kerr << "," << kerr_pi << "," << (nc * ds) << "\n";
             }
         }
     }
 
     // ---------------------------------------------------------
-    // 6. PILLAR 2B: Multi-seed even-n (4,6,8,10) Z2xZ2 pi-SPT scaling ED
+    // 6. PILLAR 2B: Multi-seed even-n (4,6,8,10) Z2xZ2 pi-SPT & onsite comparator scaling ED
     // ---------------------------------------------------------
-    std::cout << "[6/7] Z2xZ2 pi-SPT even-n (4,6,8,10) OBC vs PBC vs controls...\n";
+    std::cout << "[6/9] Z2xZ2 pi-SPT even-n (4,6,8,10) OBC/local-b2/PBC/onsite/controls...\n";
     double max_sec_leak = 0.0, max_sec_unit = 0.0;
     {
         std::ofstream f(outdir / "spt_scaling_obc_pbc.csv");
@@ -1853,10 +1956,14 @@ int main(int argc, char** argv) {
                 std::vector<std::pair<std::string, ClusterParams>> models;
                 // (a) pi-SPT fixed point OBC
                 { ClusterParams p; p.n = n; p.g.assign(n, PI/2.0); p.J = Jv; p.lam.assign(n, 0.0); models.push_back({"pi_spt_fixed_obc", p}); }
-                // (b) pi-SPT perturbed + interacting XX OBC
+                // (b) pi-SPT perturbed + interacting XX OBC (global-layer U_int U_x U_cl)
                 { ClusterParams p; p.n = n; p.g.resize(n); p.J = Jv; p.lam = lv;
                   for (int j = 0; j < n; ++j) p.g[j] = PI/2.0 + dgv[j];
                   models.push_back({"pi_spt_pert_obc", p}); }
+                // (b2) pi-SPT perturbed + interacting XX OBC (exact local fixed-block b=2 staircase!)
+                { ClusterParams p; p.n = n; p.g.resize(n); p.J = Jv; p.lam = lv; p.local_b2_order = true;
+                  for (int j = 0; j < n; ++j) p.g[j] = PI/2.0 + dgv[j];
+                  models.push_back({"pi_spt_pert_obc_local", p}); }
                 // (c) pi-SPT perturbed + interacting XX PBC (even n strictly preserves Z2xZ2!)
                 { ClusterParams p; p.n = n; p.g.resize(n); p.J = Jv; p.lam = lv; p.pbc = true;
                   for (int j = 0; j < n; ++j) p.g[j] = PI/2.0 + dgv[j];
@@ -1868,9 +1975,16 @@ int main(int argc, char** argv) {
                 { ClusterParams p; p.n = n; p.g.assign(n, 0.25); p.J.assign(n, 0.0); p.lam = lv;
                   for (int j = 0; j < n; ++j) p.g[j] += dgv[j];
                   models.push_back({"trivial_obc", p}); }
-                // (f) single-impurity edge-flip control (g_0 = pi/2 + dg_0, rest small field)
+                // (f) single-impurity edge-flip control
                 { ClusterParams p; p.n = n; p.g = dgv; p.g[0] = PI/2.0 + dgv[0]; p.J.assign(n, 0.0); p.lam.assign(n, 0.0); p.imp_only = true;
                   models.push_back({"single_imp_obc", p}); }
+                // (g) symmetric onsite drive fixed point (isospectral to pi_spt_fixed_obc!)
+                { ClusterParams p; p.n = n; p.g.assign(n, PI/2.0); p.J = Jv; p.lam.assign(n, 0.0); p.onsite_only = true;
+                  models.push_back({"onsite_fixed_obc", p}); }
+                // (h) symmetric onsite drive perturbed + interacting XX OBC
+                { ClusterParams p; p.n = n; p.g.resize(n); p.J = Jv; p.lam = lv; p.onsite_only = true;
+                  for (int j = 0; j < n; ++j) p.g[j] = PI/2.0 + dgv[j];
+                  models.push_back({"onsite_pert_obc", p}); }
 
                 for (auto& [mname, p] : models) {
                     std::array<std::vector<double>, 4> phs;
@@ -1900,58 +2014,77 @@ int main(int argc, char** argv) {
     }
 
     // ---------------------------------------------------------
-    // 7. PILLAR 2C: Full static many-handed H^(M)(chi) half-flux antisymmetry,
-    //               cross-sector SFF K_cross^(M)(t), and single-eigenstate string order
+    // 7. PILLAR 2C: Full static many-handed H^(M)(chi) & H^(M)(chi+pi) DIRECT ED
+    //               for EVERY retained embedding (M = 1, 2, 3, n = 6, T = 4)
     // ---------------------------------------------------------
-    std::cout << "[7/7] Many-handed static H^(M)(chi) antisymmetry, SFF & string order...\n";
-    double max_antisym_err = 0.0, max_static_sff_err = 0.0;
+    std::cout << "[7/9] Many-handed H^(M)(chi) & H^(M)(chi+pi) DIRECT ED (all retained embeddings)...\n";
+    double max_antisym_err = 0.0, max_mh_direct_krylov_err = 0.0, max_onsite_spec_diff = 0.0;
     {
         std::ofstream f(outdir / "spt_manyhand_clock.csv");
         f << std::setprecision(12);
-        f << "model,n,T,M,beta,chi,Z_pp,Z_pm,Z_mp,Z_mm,A_chi,A_chi_plus_pi,antisym_sum,gs_sector,K_same_w1,K_cross_w1,K_ratio_w1,K_cross_w2\n";
+        f << "model,embedding_type,n,T,M,beta,chi,Z_pp,Z_pm,Z_mp,Z_mm,A_chi,A_chi_plus_pi,antisym_sum,A_chi_norm,"
+          << "gs_sector,K_same_w1,K_cross_w1,K_ratio_w1,K_cross_w2,max_nonadj_comm_err,direct_vs_krylov_chi,direct_vs_krylov_chi_pi\n";
         int n = 6;
         std::mt19937_64 rng(2075303ULL);
         std::uniform_real_distribution<double> uJ(0.5, 1.3), ug(-0.08, 0.08), ul(-0.06, 0.06);
         std::vector<double> Jv(n), dgv(n), lv(n);
         for (int j = 0; j < n; ++j) { Jv[j] = uJ(rng); dgv[j] = ug(rng); lv[j] = ul(rng); }
 
-        std::vector<std::pair<std::string, ClusterParams>> cfgs;
-        { ClusterParams p; p.n = n; p.g.assign(n, PI/2.0); p.J = Jv; p.lam.assign(n, 0.0); cfgs.push_back({"pi_spt_fixed_obc", p}); }
-        { ClusterParams p; p.n = n; p.g.resize(n); p.J = Jv; p.lam = lv; for (int j=0;j<n;++j) p.g[j]=PI/2.0+dgv[j]; cfgs.push_back({"pi_spt_pert_obc", p}); }
-        { ClusterParams p; p.n = n; p.g.resize(n); p.J = Jv; p.lam = lv; p.pbc = true; for (int j=0;j<n;++j) p.g[j]=PI/2.0+dgv[j]; cfgs.push_back({"pi_spt_pert_pbc", p}); }
-        { ClusterParams p; p.n = n; p.g.assign(n, 0.0); p.J = Jv; p.lam.assign(n, 0.0); cfgs.push_back({"static_spt_fixed_obc", p}); }
+        struct MHCfg { std::string name; std::string emb; ClusterParams p; };
+        std::vector<MHCfg> cfgs;
+        { ClusterParams p; p.n = n; p.g.assign(n, PI/2.0); p.J = Jv; p.lam.assign(n, 0.0); p.local_b2_order = true; cfgs.push_back({"pi_spt_fixed_obc", "local_b2_staircase", p}); }
+        { ClusterParams p; p.n = n; p.g.resize(n); p.J = Jv; p.lam = lv; p.local_b2_order = true; for (int j=0;j<n;++j) p.g[j]=PI/2.0+dgv[j]; cfgs.push_back({"pi_spt_pert_obc_local", "local_b2_staircase", p}); }
+        { ClusterParams p; p.n = n; p.g.resize(n); p.J = Jv; p.lam = lv; for (int j=0;j<n;++j) p.g[j]=PI/2.0+dgv[j]; cfgs.push_back({"pi_spt_pert_obc_2layer", "global_2layer_ext", p}); }
+        { ClusterParams p; p.n = n; p.g.resize(n); p.J = Jv; p.lam = lv; p.pbc = true; for (int j=0;j<n;++j) p.g[j]=PI/2.0+dgv[j]; cfgs.push_back({"pi_spt_pert_pbc_2layer", "global_2layer_ext", p}); }
+        { ClusterParams p; p.n = n; p.g.assign(n, 0.0); p.J = Jv; p.lam.assign(n, 0.0); p.local_b2_order = true; cfgs.push_back({"static_spt_fixed_obc", "local_b2_staircase", p}); }
+        { ClusterParams p; p.n = n; p.g.assign(n, PI/2.0); p.J = Jv; p.lam.assign(n, 0.0); p.onsite_only = true; p.local_b2_order = true; cfgs.push_back({"onsite_fixed_obc", "local_b2_staircase", p}); }
+        { ClusterParams p; p.n = n; p.g.resize(n); p.J = Jv; p.lam = lv; p.onsite_only = true; p.local_b2_order = true; for (int j=0;j<n;++j) p.g[j]=PI/2.0+dgv[j]; cfgs.push_back({"onsite_pert_obc", "local_b2_staircase", p}); }
 
         int sectors[4][2] = {{1,1}, {1,-1}, {-1,1}, {-1,-1}};
         std::string snames[4] = {"pp", "pm", "mp", "mm"};
         double beta = 6.0;
         std::vector<double> chis = {0.0, 0.25*PI, 0.5*PI, 0.75*PI, PI};
 
-        for (auto& [mname, p] : cfgs) {
+        // Precompute fixed cluster vs onsite sector eigenvalue match (set distance on unit circle)
+        {
+            auto sds_cl = std::array<std::vector<cd>, 4>{};
+            auto sds_on = std::array<std::vector<cd>, 4>{};
+            for (int si = 0; si < 4; ++si) {
+                sds_cl[si] = eig_unitary(build_cluster_sector(cfgs[0].p, sectors[si][0], sectors[si][1]).U, false).evals;
+                sds_on[si] = eig_unitary(build_cluster_sector(cfgs[5].p, sectors[si][0], sectors[si][1]).U, false).evals;
+                for (cd a : sds_cl[si]) {
+                    double best = 10.0;
+                    for (cd b : sds_on[si]) best = std::min(best, std::abs(a - b));
+                    max_onsite_spec_diff = std::max(max_onsite_spec_diff, best);
+                }
+            }
+        }
+
+        for (auto& mc : cfgs) {
+            std::array<SectorData, 4> sds;
             std::array<std::vector<double>, 4> phs;
             for (int si = 0; si < 4; ++si) {
-                auto sd = build_cluster_sector(p, sectors[si][0], sectors[si][1]);
-                phs[si] = eig_unitary(sd.U, false).phases;
+                sds[si] = build_cluster_sector(mc.p, sectors[si][0], sectors[si][1]);
+                phs[si] = eig_unitary(sds[si].U, false).phases;
             }
-            int T = (mname == "pi_spt_fixed_obc" || mname == "static_spt_fixed_obc") ? 4 : (n + 2);
-            // Exact direct H^(M)(chi) ED for fixed OBC M=1,2 (verify identity with Krylov!)
-            bool use_direct = (mname == "pi_spt_fixed_obc" || mname == "static_spt_fixed_obc");
-            std::vector<Mat> us;
-            if (use_direct) us = build_cluster_staircase_gates(p);
+            std::vector<Mat> us = (mc.emb == "local_b2_staircase")
+                                  ? build_local_b2_obc_staircase(mc.p)
+                                  : build_global_2layer_embedding(mc.p);
+            int T = static_cast<int>(us.size());
+            double naerr = max_nonadj_comm_norm(us);
+            max_nonadj_comm = std::max(max_nonadj_comm, naerr);
             for (int M : {1, 2, 3}) {
+                auto cb = make_clock_basis(T, M);
                 for (double chi : chis) {
                     auto eval_Z_and_gs = [&](double ch, std::array<double, 4>& Z, int& gs_s,
-                                             double& Ksame1, double& Kcross1, double& Kcross2) {
-                        double Emin = 1e9; gs_s = 0;
+                                             double& Ksame1, double& Kcross1, double& Kcross2, double& dkerr) {
+                        double Emin = 1e9; gs_s = 0; dkerr = 0.0;
                         std::array<std::vector<double>, 4> Es;
                         for (int si = 0; si < 4; ++si) {
-                            if (use_direct && M <= 2 && ch == 0.0) {
-                                auto sd = build_cluster_sector(p, sectors[si][0], sectors[si][1]);
-                                auto cb = make_clock_basis(T, M);
-                                Mat Hm = build_manyhand_H_sector(us, sd.states, cb, ch);
-                                Es[si] = eigh_herm(Hm).evals;
-                            } else {
-                                Es[si] = krylov_manyhand_evals(T, M, phs[si], ch);
-                            }
+                            Mat Hm = build_manyhand_H_sector(us, sds[si].states, cb, ch);
+                            Es[si] = eigh_herm(Hm).evals;
+                            auto ek = krylov_manyhand_evals(T, M, phs[si], ch);
+                            for (size_t i = 0; i < ek.size(); ++i) dkerr = std::max(dkerr, std::abs(Es[si][i] - ek[i]));
                             if (Es[si][0] < Emin) { Emin = Es[si][0]; gs_s = si; }
                         }
                         for (int si = 0; si < 4; ++si) {
@@ -1959,8 +2092,6 @@ int main(int argc, char** argv) {
                             for (double E : Es[si]) s += std::exp(-beta * (E - Emin));
                             Z[si] = s;
                         }
-                        // Static cross-sector clock spectral form factor at t = w * T:
-                        //   Tr_+(e^{-i H t}) = sum_{E in pp,mm} e^{-i E t}, Tr_-(e^{-i H t}) = sum_{E in pm,mp} e^{-i E t}
                         auto tr_e = [&](int s1, int s2, double tval) {
                             cd s = 0.0;
                             for (double E : Es[s1]) s += std::exp(-I_UNIT * E * tval);
@@ -1977,31 +2108,164 @@ int main(int argc, char** argv) {
                     };
                     std::array<double, 4> Z0, Zpi;
                     int gs0 = 0, gspi = 0;
-                    double Ks1 = 0, Kc1 = 0, Kc2 = 0, d1 = 0, d2 = 0, d3 = 0;
-                    eval_Z_and_gs(chi, Z0, gs0, Ks1, Kc1, Kc2);
-                    eval_Z_and_gs(chi + PI, Zpi, gspi, d1, d2, d3);
+                    double Ks1 = 0, Kc1 = 0, Kc2 = 0, d1 = 0, d2 = 0, d3 = 0, dk0 = 0, dkpi = 0;
+                    eval_Z_and_gs(chi, Z0, gs0, Ks1, Kc1, Kc2, dk0);
+                    eval_Z_and_gs(chi + PI, Zpi, gspi, d1, d2, d3, dkpi);
+                    max_mh_direct_krylov_err = std::max(max_mh_direct_krylov_err, std::max(dk0, dkpi));
                     double A0  = Z0[0] + Z0[3] - Z0[1] - Z0[2];
                     double Api = Zpi[0] + Zpi[3] - Zpi[1] - Zpi[2];
+                    double Ztot0 = Z0[0] + Z0[1] + Z0[2] + Z0[3];
                     double asum = A0 + Api;
-                    if (mname == "pi_spt_fixed_obc") max_antisym_err = std::max(max_antisym_err, std::abs(asum));
+                    if (mc.name == "pi_spt_fixed_obc" || mc.name == "onsite_fixed_obc") {
+                        max_antisym_err = std::max(max_antisym_err, std::abs(asum));
+                    }
                     double kratio = (Ks1 > 1e-12) ? (Kc1 / Ks1) : 0.0;
-                    // For exact pi-shift, Tr_-(e^{-i H t}) at t=wT: wait, verify exact SFF ratio at fixed beta-free t=T!
-                    f << mname << "," << n << "," << T << "," << M << "," << beta << "," << chi << ","
+                    f << mc.name << "," << mc.emb << "," << n << "," << T << "," << M << "," << beta << "," << chi << ","
                       << Z0[0] << "," << Z0[1] << "," << Z0[2] << "," << Z0[3] << ","
-                      << A0 << "," << Api << "," << asum << "," << snames[gs0] << ","
-                      << Ks1 << "," << Kc1 << "," << kratio << "," << Kc2 << "\n";
+                      << A0 << "," << Api << "," << asum << "," << (A0 / Ztot0) << "," << snames[gs0] << ","
+                      << Ks1 << "," << Kc1 << "," << kratio << "," << Kc2 << ","
+                      << naerr << "," << dk0 << "," << dkpi << "\n";
                 }
             }
         }
     }
 
     // ---------------------------------------------------------
-    // 8. PILLAR 2D: Single-eigenstate string order & edge operator pi-flip
+    // 8. PILLAR 2D: Clock-length scaling on neighboring blocks of fixed size (b=2)
+    //               with stated normalization (Zbar_tot), nonzero odd harmonic & half-flux error
     // ---------------------------------------------------------
+    std::cout << "[8/9] Clock-length scaling (fixed block b=2, T=n/2+1, fixed beta vs beta=0.5*T^2)...\n";
+    {
+        std::ofstream f(outdir / "spt_clock_scaling.csv");
+        f << std::setprecision(12);
+        f << "model,n,L_blocks,block_size,T,M,seed,beta_scheme,beta,Zbar_tot,A_chi0_raw,a_tilde_chi0,a_Ztot_chi0,"
+          << "odd_f1_cos,odd_f1_mag,even_f0_abs,even_f2_abs,max_halfflux_err_raw,max_halfflux_err_norm,"
+          << "max_nonadj_comm_err,direct_ed_checked,max_direct_vs_krylov_err\n";
+        int sectors[4][2] = {{1,1}, {1,-1}, {-1,1}, {-1,-1}};
+        constexpr int Nchi = 16;
+        std::vector<double> chis(Nchi);
+        for (int s = 0; s < Nchi; ++s) chis[s] = 2.0 * PI * s / Nchi;
+
+        for (int n : {4, 6, 8, 10}) {
+            int L = n / 2;
+            int T = L + 1;
+            for (int seed = 0; seed < 4; ++seed) {
+                uint64_t rseed = (n == 6 && seed == 0) ? 2075303ULL : (2075500ULL + 100ULL * n + seed);
+                std::mt19937_64 rng(rseed);
+                std::uniform_real_distribution<double> uJ(0.5, 1.3), ug(-0.08, 0.08), ul(-0.06, 0.06);
+                std::vector<double> Jv(n), dgv(n), lv(n);
+                for (int j = 0; j < n; ++j) { Jv[j] = uJ(rng); dgv[j] = ug(rng); lv[j] = ul(rng); }
+
+                std::vector<std::pair<std::string, ClusterParams>> mlist;
+                { ClusterParams p; p.n=n; p.g.assign(n, PI/2.0); p.J=Jv; p.lam.assign(n,0.0); p.local_b2_order=true; mlist.push_back({"pi_spt_fixed_obc_local", p}); }
+                { ClusterParams p; p.n=n; p.g.resize(n); p.J=Jv; p.lam=lv; p.local_b2_order=true; for(int j=0;j<n;++j) p.g[j]=PI/2.0+dgv[j]; mlist.push_back({"pi_spt_pert_obc_local", p}); }
+                { ClusterParams p; p.n=n; p.g.assign(n, PI/2.0); p.J=Jv; p.lam.assign(n,0.0); p.onsite_only=true; p.local_b2_order=true; mlist.push_back({"onsite_fixed_obc", p}); }
+                { ClusterParams p; p.n=n; p.g.resize(n); p.J=Jv; p.lam=lv; p.onsite_only=true; p.local_b2_order=true; for(int j=0;j<n;++j) p.g[j]=PI/2.0+dgv[j]; mlist.push_back({"onsite_pert_obc", p}); }
+
+                for (auto& [mname, p] : mlist) {
+                    std::array<SectorData, 4> sds;
+                    std::array<std::vector<double>, 4> phs;
+                    for (int si = 0; si < 4; ++si) {
+                        sds[si] = build_cluster_sector(p, sectors[si][0], sectors[si][1]);
+                        phs[si] = eig_unitary(sds[si].U, false).phases;
+                    }
+                    bool do_direct = (n <= 6 && seed == 0);
+                    std::vector<Mat> us;
+                    double naerr = 0.0;
+                    if (do_direct) {
+                        us = build_local_b2_obc_staircase(p);
+                        naerr = max_nonadj_comm_norm(us);
+                    }
+                    for (int M = 1; M <= 3; ++M) {
+                        if (M >= T) continue;
+                        // Precompute spectra on the Nchi grid once (independent of beta!)
+                        std::vector<std::array<std::vector<double>, 4>> Es_grid(Nchi);
+                        double dkerr = 0.0;
+                        ClockBasis cb = do_direct ? make_clock_basis(T, M) : ClockBasis{};
+                        double Eref = 1e9;
+                        for (int s = 0; s < Nchi; ++s) {
+                            for (int si = 0; si < 4; ++si) {
+                                if (do_direct) {
+                                    Mat Hm = build_manyhand_H_sector(us, sds[si].states, cb, chis[s]);
+                                    Es_grid[s][si] = eigh_herm(Hm).evals;
+                                    auto ek = krylov_manyhand_evals(T, M, phs[si], chis[s]);
+                                    for (size_t i = 0; i < ek.size(); ++i) dkerr = std::max(dkerr, std::abs(Es_grid[s][si][i] - ek[i]));
+                                } else {
+                                    Es_grid[s][si] = krylov_manyhand_evals(T, M, phs[si], chis[s]);
+                                }
+                                Eref = std::min(Eref, Es_grid[s][si][0]);
+                            }
+                        }
+                        if (do_direct) max_mh_direct_krylov_err = std::max(max_mh_direct_krylov_err, dkerr);
+
+                        for (auto [bname, bval] : std::vector<std::pair<std::string, double>>{
+                            {"fixed_beta6", 6.0},
+                            {"beta_0p5_T2", 0.5 * static_cast<double>(T) * static_cast<double>(T)}
+                        }) {
+                            std::vector<double> A_raw(Nchi, 0.0), Ztot(Nchi, 0.0);
+                            double Zbar = 0.0;
+                            for (int s = 0; s < Nchi; ++s) {
+                                double z[4];
+                                for (int si = 0; si < 4; ++si) {
+                                    double sum = 0.0;
+                                    for (double E : Es_grid[s][si]) sum += std::exp(-bval * (E - Eref));
+                                    z[si] = sum;
+                                }
+                                A_raw[s] = z[0] + z[3] - z[1] - z[2];
+                                Ztot[s] = z[0] + z[1] + z[2] + z[3];
+                                Zbar += Ztot[s];
+                            }
+                            Zbar /= Nchi;
+                            std::vector<double> at(Nchi);
+                            for (int s = 0; s < Nchi; ++s) at[s] = A_raw[s] / Zbar;
+                            double c1 = 0.0, s1 = 0.0, f0 = 0.0, c2 = 0.0, s2 = 0.0;
+                            for (int s = 0; s < Nchi; ++s) {
+                                c1 += at[s] * std::cos(chis[s]);
+                                s1 += at[s] * std::sin(chis[s]);
+                                f0 += at[s];
+                                c2 += at[s] * std::cos(2.0 * chis[s]);
+                                s2 += at[s] * std::sin(2.0 * chis[s]);
+                            }
+                            c1 *= 2.0 / Nchi; s1 *= 2.0 / Nchi;
+                            f0 /= Nchi;
+                            c2 *= 2.0 / Nchi; s2 *= 2.0 / Nchi;
+                            double f1_mag = std::hypot(c1, s1);
+                            double f2_mag = std::hypot(c2, s2);
+                            double max_hf_raw = 0.0, max_hf_norm = 0.0;
+                            for (int s = 0; s < Nchi; ++s) {
+                                int sp = (s + Nchi / 2) % Nchi;
+                                max_hf_raw = std::max(max_hf_raw, std::abs(A_raw[s] + A_raw[sp]));
+                                max_hf_norm = std::max(max_hf_norm, std::abs(at[s] + at[sp]));
+                            }
+                            auto fmt_opt = [](bool ok, double v) -> std::string {
+                                if (!ok) return "NA";
+                                std::ostringstream oss;
+                                oss << std::setprecision(12) << v;
+                                return oss.str();
+                            };
+                            f << mname << "," << n << "," << L << ",2," << T << "," << M << "," << seed << ","
+                              << bname << "," << bval << "," << Zbar << "," << A_raw[0] << "," << at[0] << ","
+                              << (A_raw[0] / Ztot[0]) << "," << c1 << "," << f1_mag << ","
+                              << std::abs(f0) << "," << f2_mag << "," << max_hf_raw << "," << max_hf_norm << ","
+                              << fmt_opt(do_direct, naerr) << ","
+                              << (do_direct ? "true" : "false") << ","
+                              << fmt_opt(do_direct, dkerr) << "\n";
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // ---------------------------------------------------------
+    // 9. PILLAR 2E: Single-eigenstate string order, onsite X0, & edge operator algebra
+    // ---------------------------------------------------------
+    std::cout << "[9/9] Single-eigenstate string order, onsite X0 & edge operator algebra...\n";
+    double onsite_XL_formula_err = 0.0;
     {
         std::ofstream f(outdir / "spt_eigenstate_order.csv");
         f << std::setprecision(12);
-        f << "model,n,mean_abs_string_order,mean_abs_ZL_edge_flip,mean_abs_XL_edge_flip,mean_abs_YL_edge_fix,mean_abs_bulk_Z\n";
+        f << "model,n,mean_abs_string_order,mean_abs_X0,mean_abs_ZL_edge_flip,mean_abs_XL_edge_flip,mean_abs_YL_edge_fix,onsite_X0_edge_sign,expected_onsite_XL_sign,mean_abs_bulk_Z\n";
         int n = 6;
         int dim = 1 << n;
         std::mt19937_64 rng(2075404ULL);
@@ -2009,9 +2273,6 @@ int main(int argc, char** argv) {
         std::vector<double> Jv(n), dgv(n), lv(n);
         for (int j = 0; j < n; ++j) { Jv[j] = uJ(rng); dgv[j] = ug(rng); lv[j] = ul(rng); }
 
-        // String operator S_odd = Z_0 X_1 X_3 ... X_{n-3} Z_{n-2} (wait: Z_0 (prod_{j=1,3} X_j) Z_4 for even n=6)
-        // Actually exact cluster string operator connecting stabilizers K_1 * K_3 = (Z_0 X_1 Z_2)(Z_2 X_3 Z_4) = Z_0 X_1 X_3 Z_4!
-        // In X basis: flips 0 and 4, signs from 1 and 3!
         auto apply_str = [&](const std::vector<cd>& v) {
             std::vector<cd> o(dim);
             int64_t flip = (1LL << 0) | (1LL << 4);
@@ -2021,19 +2282,22 @@ int main(int argc, char** argv) {
             }
             return o;
         };
+        auto apply_X0 = [&](const std::vector<cd>& v) {
+            std::vector<cd> o(dim);
+            for (int64_t st = 0; st < dim; ++st) o[st] = ((st & 1LL) ? -1.0 : 1.0) * v[st];
+            return o;
+        };
         auto apply_ZL = [&](const std::vector<cd>& v) {
             std::vector<cd> o(dim);
             for (int64_t st = 0; st < dim; ++st) o[st] = v[st ^ 1LL];
             return o;
         };
         auto apply_XL = [&](const std::vector<cd>& v) {
-            // X_0 Z_1 in X basis: sign from bit 0, flip bit 1
             std::vector<cd> o(dim);
             for (int64_t st = 0; st < dim; ++st) o[st] = ((st & 1LL) ? -1.0 : 1.0) * v[st ^ 2LL];
             return o;
         };
         auto apply_YL = [&](const std::vector<cd>& v) {
-            // Y_0 Z_1 = i X_0 Z_0 Z_1 in X basis
             std::vector<cd> o(dim);
             for (int64_t st = 0; st < dim; ++st) o[st] = I_UNIT * ((st & 1LL) ? -1.0 : 1.0) * v[st ^ 3LL];
             return o;
@@ -2049,28 +2313,33 @@ int main(int argc, char** argv) {
         { ClusterParams p; p.n = n; p.g.assign(n, 0.0); p.J = Jv; p.lam.assign(n, 0.0); cfgs.push_back({"static_spt_fixed", p}); }
         { ClusterParams p; p.n = n; p.g.assign(n, PI/2.0); p.J = Jv; p.lam.assign(n, 0.0); cfgs.push_back({"pi_spt_fixed", p}); }
         { ClusterParams p; p.n = n; p.g.resize(n); p.J = Jv; p.lam = lv; for (int j=0;j<n;++j) p.g[j]=PI/2.0+dgv[j]; cfgs.push_back({"pi_spt_pert_obc", p}); }
+        { ClusterParams p; p.n = n; p.g.resize(n); p.J = Jv; p.lam = lv; p.local_b2_order = true; for (int j=0;j<n;++j) p.g[j]=PI/2.0+dgv[j]; cfgs.push_back({"pi_spt_pert_obc_local", p}); }
         { ClusterParams p; p.n = n; p.g.resize(n); p.J = Jv; p.lam = lv; p.pbc = true; for (int j=0;j<n;++j) p.g[j]=PI/2.0+dgv[j]; cfgs.push_back({"pi_spt_pert_pbc", p}); }
+        { ClusterParams p; p.n = n; p.g.assign(n, PI/2.0); p.J = Jv; p.lam.assign(n, 0.0); p.onsite_only = true; cfgs.push_back({"onsite_fixed", p}); }
+        { ClusterParams p; p.n = n; p.g.resize(n); p.J = Jv; p.lam = lv; p.onsite_only = true; for (int j=0;j<n;++j) p.g[j]=PI/2.0+dgv[j]; cfgs.push_back({"onsite_pert_obc", p}); }
 
+        double exp_on_XL = -std::cos(2.0 * Jv[1]);
         for (auto& [mname, p] : cfgs) {
             Mat U = build_full_cluster_U(p);
             auto eu = eig_unitary(U, true);
-            // Measure mean |<a| O |a>| for string order, bulk Z, and edge pi-flip matrix element:
-            //   max_b |<b| O |a>| for states with |phi_b - phi_a - pi| < 0.05 (or O(1) edge operator U^dag O U vs -O!)
-            // Even cleaner & basis-independent (handles exact degeneracies properly!):
-            //   F_pi(O) = |Tr(U^dag O U O^dag) / dim|  (equals -1 if U^dag O U = -O, +1 if +O!)
-            //   And string order = mean_a |<a| S_odd |a>|, bulk Z = mean_a |<a| Z_2 |a>|!
-            double s_avg = 0.0, zb_avg = 0.0;
+            double s_avg = 0.0, x0_avg = 0.0, zb_avg = 0.0;
             for (int a = 0; a < dim; ++a) {
                 std::vector<cd> va(dim);
                 for (int r = 0; r < dim; ++r) va[r] = eu.evecs(r, a);
                 auto sv = apply_str(va);
+                auto xv = apply_X0(va);
                 auto zv = apply_Zbulk(va);
-                cd s1 = 0.0, s2 = 0.0;
-                for (int r = 0; r < dim; ++r) { s1 += std::conj(va[r]) * sv[r]; s2 += std::conj(va[r]) * zv[r]; }
+                cd s1 = 0.0, s2 = 0.0, s3 = 0.0;
+                for (int r = 0; r < dim; ++r) {
+                    s1 += std::conj(va[r]) * sv[r];
+                    s2 += std::conj(va[r]) * zv[r];
+                    s3 += std::conj(va[r]) * xv[r];
+                }
                 s_avg += std::abs(s1);
                 zb_avg += std::abs(s2);
+                x0_avg += std::abs(s3);
             }
-            s_avg /= dim; zb_avg /= dim;
+            s_avg /= dim; zb_avg /= dim; x0_avg /= dim;
             auto edge_sign = [&](auto op_fn) {
                 cd tr = 0.0;
                 std::vector<cd> e(dim, 0.0);
@@ -2083,16 +2352,26 @@ int main(int argc, char** argv) {
                     e[c] = 0.0;
                     for (int r = 0; r < dim; ++r) tr += std::conj(oue[r]) * uoe[r];
                 }
-                return std::real(tr) / dim; // -1 for exact pi-flip, +1 for exact 0-commute
+                return std::real(tr) / dim;
             };
             double fZL = edge_sign(apply_ZL);
             double fXL = edge_sign(apply_XL);
             double fYL = edge_sign(apply_YL);
-            f << mname << "," << n << "," << s_avg << "," << fZL << "," << fXL << "," << fYL << "," << zb_avg << "\n";
+            double fX0 = edge_sign(apply_X0);
+            if (mname == "onsite_fixed") onsite_XL_formula_err = std::abs(fXL - exp_on_XL);
+            auto fmt_na = [](bool ok, double v) -> std::string {
+                if (!ok) return "NA";
+                std::ostringstream oss;
+                oss << std::setprecision(12) << v;
+                return oss.str();
+            };
+            f << mname << "," << n << "," << s_avg << "," << x0_avg << ","
+              << fZL << "," << fXL << "," << fYL << "," << fX0 << ","
+              << fmt_na(mname == "onsite_fixed", exp_on_XL) << ","
+              << zb_avg << "\n";
         }
     }
 
-    (void)max_static_sff_err;
     // Write machine-readable summary JSON
     {
         std::ofstream f(outdir / "sim_summary.json");
@@ -2105,24 +2384,38 @@ int main(int argc, char** argv) {
           << "  \"cyl_edge_anom_Jc_neg\": " << edge_count_anom_neg << ",\n"
           << "  \"cyl_edge_triv_Jc_pos\": " << edge_count_triv_pos << ",\n"
           << "  \"cyl_edge_total_cancel_err\": " << max_edge_cancel_err << ",\n"
-          << "  \"afai_Q0_top_Vd04_seed1\": " << afai_flow_anom_0 << ",\n"
-          << "  \"afai_Qpi_top_Vd04_seed1\": " << afai_flow_anom_pi << ",\n"
-          << "  \"afai_triv_Qpi_top_Vd04_seed1\": " << afai_flow_triv_pi << ",\n"
+          << "  \"afai_Q0_top_w_Vd04_seed1\": " << afai_Q0_top_w_Vd04_seed1 << ",\n"
+          << "  \"afai_Qpi_top_w_Vd04_seed1\": " << afai_Qpi_top_w_Vd04_seed1 << ",\n"
+          << "  \"afai_Q0_top_w_Vd08_seed3\": " << afai_Q0_top_w_Vd08_seed3 << ",\n"
+          << "  \"afai_Q0_top_w_Vd08_seed4\": " << afai_Q0_top_w_Vd08_seed4 << ",\n"
+          << "  \"afai_triv_Qpi_top_w_Vd04_seed1\": " << afai_triv_Qpi_top_w_Vd04_seed1 << ",\n"
           << "  \"transport_anom_top_fwd_dx_dw\": " << tr_anom_pos << ",\n"
+          << "  \"transport_anom_top_fwd_min\": " << tr_anom_pos_min << ",\n"
+          << "  \"transport_anom_top_fwd_max\": " << tr_anom_pos_max << ",\n"
           << "  \"transport_anom_top_bwd_dx_dw\": " << tr_anom_neg << ",\n"
+          << "  \"transport_anom_top_bwd_min\": " << tr_anom_neg_min << ",\n"
+          << "  \"transport_anom_top_bwd_max\": " << tr_anom_neg_max << ",\n"
           << "  \"transport_anom_bulk_fwd_dx_dw\": " << tr_anom_bulk << ",\n"
           << "  \"transport_triv_top_fwd_dx_dw\": " << tr_triv_pos << ",\n"
           << "  \"max_staircase_embed_err\": " << max_stair_err << ",\n"
+          << "  \"max_nonadj_comm_err\": " << max_nonadj_comm << ",\n"
           << "  \"max_manyhand_comm_HJc_err\": " << max_mh_comm_err << ",\n"
           << "  \"max_manyhand_krylov_eval_err\": " << max_krylov_err << ",\n"
+          << "  \"max_manyhand_direct_vs_krylov_err\": " << max_mh_direct_krylov_err << ",\n"
           << "  \"max_sector_leak_err\": " << max_sec_leak << ",\n"
           << "  \"max_sector_unitarity_err\": " << max_sec_unit << ",\n"
-          << "  \"max_halfflux_antisym_err\": " << max_antisym_err << "\n"
+          << "  \"max_halfflux_antisym_err\": " << max_antisym_err << ",\n"
+          << "  \"onsite_fixed_max_sector_spec_diff\": " << max_onsite_spec_diff << ",\n"
+          << "  \"onsite_fixed_XL_formula_err\": " << onsite_XL_formula_err << "\n"
           << "}\n";
     }
     std::cout << "DONE. max_comm=" << max_rlbl_comm
               << " max_stair=" << max_stair_err
+              << " max_nonadj=" << max_nonadj_comm
               << " max_krylov=" << max_krylov_err
-              << " max_antisym=" << max_antisym_err << "\n";
+              << " max_mh_dir=" << max_mh_direct_krylov_err
+              << " max_antisym=" << max_antisym_err
+              << " onsite_spec=" << max_onsite_spec_diff
+              << " onsite_XL_err=" << onsite_XL_formula_err << "\n";
     return 0;
 }
